@@ -1,11 +1,13 @@
 ---
+import { GRADIENT_PRESETS } from '../data/gradients';
 import Controls from './Controls.astro';
 
 interface Props {
   active?: 'home' | 'projects' | 'skills' | 'resume';
+  editorial?: boolean;
 }
 
-const { active = 'home' } = Astro.props;
+const { active = 'home', editorial = false } = Astro.props;
 
 const navItems = [
   { key: 'home', href: '/', pt: 'Início', en: 'Home' },
@@ -15,20 +17,140 @@ const navItems = [
 ] as const;
 ---
 
-<header class="site-header">
-  <div class="site-header-inner">
-    <nav class="site-nav" aria-label="Navegação principal">
-      {navItems.map((item) => (
-        <a
-          href={item.href}
-          class={active === item.key ? 'site-nav-link is-active' : 'site-nav-link'}
-          aria-current={active === item.key ? 'page' : undefined}
-        >
-          <span data-lang="pt">{item.pt}</span>
-          <span data-lang="en">{item.en}</span>
-        </a>
-      ))}
-    </nav>
-    <Controls inline />
-  </div>
-</header>
+{editorial ? (
+  <header class="ed-header">
+    <div class="ed-header-inner">
+      <div class="ed-header-left">
+        <a href="/" class="ed-brand">Luiz Ricardo Favaro</a>
+        <nav class="ed-nav" aria-label="Navegação principal">
+          {navItems.map((item) => (
+            <a
+              href={item.href}
+              class={active === item.key ? 'ed-nav-link is-active' : 'ed-nav-link'}
+              aria-current={active === item.key ? 'page' : undefined}
+            >
+              <span data-lang="pt">{item.pt}</span>
+              <span data-lang="en">{item.en}</span>
+            </a>
+          ))}
+        </nav>
+      </div>
+
+      <div class="ed-header-tools">
+        <div class="ed-gradient-switcher" role="group" aria-label="Gradiente visual">
+          {GRADIENT_PRESETS.map((preset) => (
+            <button
+              type="button"
+              class="ed-gradient-btn"
+              data-gradient-choice={preset.id}
+              data-natural-polarity={preset.naturalPolarity}
+              aria-pressed="false"
+            >
+              {preset.name}
+            </button>
+          ))}
+        </div>
+        <Controls inline editorial />
+      </div>
+    </div>
+  </header>
+) : (
+  <header class="site-header">
+    <div class="site-header-inner">
+      <nav class="site-nav" aria-label="Navegação principal">
+        {navItems.map((item) => (
+          <a
+            href={item.href}
+            class={active === item.key ? 'site-nav-link is-active' : 'site-nav-link'}
+            aria-current={active === item.key ? 'page' : undefined}
+          >
+            <span data-lang="pt">{item.pt}</span>
+            <span data-lang="en">{item.en}</span>
+          </a>
+        ))}
+      </nav>
+      <Controls inline />
+    </div>
+  </header>
+)}
+
+{editorial && (
+  <script>
+    import { DEFAULT_GRADIENT, getGradientPreset, isGradientId } from '../data/gradients';
+
+    function setupGradientSwitcher() {
+      const buttons = document.querySelectorAll<HTMLButtonElement>('[data-gradient-choice]');
+      if (!buttons.length) return;
+
+      const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+
+      function syncUi(gradientId: string) {
+        const resolved = isGradientId(gradientId) ? gradientId : DEFAULT_GRADIENT;
+        const preset = getGradientPreset(resolved);
+
+        for (const button of buttons) {
+          button.setAttribute(
+            'aria-pressed',
+            button.dataset.gradientChoice === resolved ? 'true' : 'false',
+          );
+        }
+
+        for (const node of document.querySelectorAll<HTMLElement>('[data-specimen-label]')) {
+          node.textContent = `${preset.index} ${preset.name} · ${preset.effectLabel} ${preset.specLabel}`;
+        }
+
+        for (const node of document.querySelectorAll<HTMLElement>('[data-specimen-font]')) {
+          node.textContent = `${preset.fontName} (Regular, Bold)`;
+        }
+      }
+
+      const initial = document.documentElement.getAttribute('data-gradient') || DEFAULT_GRADIENT;
+      syncUi(initial);
+
+      for (const button of buttons) {
+        button.addEventListener('click', () => {
+          const choice = button.dataset.gradientChoice;
+          if (!isGradientId(choice)) return;
+
+          const preset = getGradientPreset(choice);
+          document.documentElement.setAttribute('data-gradient', choice);
+          document.documentElement.setAttribute('data-theme', preset.naturalPolarity);
+          if (meta) {
+            meta.content = preset.naturalPolarity;
+          }
+
+          try {
+            localStorage.setItem('portfolio-gradient', choice);
+            localStorage.removeItem('theme');
+          } catch {}
+
+          syncUi(choice);
+          window.dispatchEvent(new CustomEvent('portfolio:gradient-change', { detail: choice }));
+        });
+      }
+
+      window.addEventListener('storage', (event) => {
+        if (event.key === 'portfolio-gradient' && isGradientId(event.newValue)) {
+          const preset = getGradientPreset(event.newValue);
+          document.documentElement.setAttribute('data-gradient', event.newValue);
+          if (!localStorage.getItem('theme')) {
+            document.documentElement.setAttribute('data-theme', preset.naturalPolarity);
+            if (meta) {
+              meta.content = preset.naturalPolarity;
+            }
+          }
+          syncUi(event.newValue);
+          window.dispatchEvent(
+            new CustomEvent('portfolio:gradient-change', { detail: event.newValue }),
+          );
+        }
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', setupGradientSwitcher);
+    } else {
+      setupGradientSwitcher();
+    }
+  </script>
+)}

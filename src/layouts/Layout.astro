@@ -1,52 +1,106 @@
 ---
 import '../styles/global.css';
+import '../styles/antislop.css';
 
 interface Props {
   title?: string;
   description?: string;
+  editorial?: boolean;
 }
 
 const {
-  title = 'Luiz Ricardo Favaro — Desenvolvedor de Software',
+  title = 'Luiz Ricardo Favaro | Desenvolvedor de Software',
   description = 'Portfólio de Luiz Ricardo Favaro, desenvolvedor de software focado em integrações, IA e sistemas embarcados.',
+  editorial = false,
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="pt">
+<html lang="pt" class={editorial ? 'is-editorial' : undefined}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline define:vars={{ editorial }}>
+      (function () {
+        const naturalPolarities = {
+          'moss-light': 'light',
+          'aurora-field': 'dark',
+          'kelp-forest': 'dark',
+        };
+        const root = document.documentElement;
+        const meta = document.querySelector('meta[name="color-scheme"]');
+
+        let savedTheme = null;
+        let savedLang = null;
+        let savedGradient = null;
+        try {
+          savedTheme = localStorage.getItem('theme');
+          savedLang = localStorage.getItem('lang');
+          savedGradient = localStorage.getItem('portfolio-gradient');
+        } catch {}
+
+        const gradient =
+          savedGradient && Object.prototype.hasOwnProperty.call(naturalPolarities, savedGradient)
+            ? savedGradient
+            : 'kelp-forest';
+
+        if (editorial) {
+          root.setAttribute('data-gradient', gradient);
+        }
+
+        const systemTheme = window.matchMedia('(prefers-color-scheme: light)').matches
+          ? 'light'
+          : 'dark';
+        const resolvedTheme =
+          savedTheme === 'light' || savedTheme === 'dark'
+            ? savedTheme
+            : editorial
+              ? naturalPolarities[gradient]
+              : systemTheme;
+
+        root.setAttribute('data-theme', resolvedTheme);
+        if (meta) {
+          meta.setAttribute(
+            'content',
+            savedTheme === 'light' || savedTheme === 'dark'
+              ? savedTheme
+              : editorial
+                ? resolvedTheme
+                : 'light dark',
+          );
+        }
+
+        const browserLang = navigator.language && navigator.language.startsWith('en') ? 'en' : 'pt';
+        root.setAttribute('lang', savedLang || browserLang);
+      })();
+    </script>
+
     <title>{title}</title>
     <meta name="description" content={description} />
-    
-    <!-- Open Graph / Meta -->
+
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://ri-favaro.github.io/" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content="https://ri-favaro.github.io/avatar.jpg" />
 
-    <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
     <meta property="twitter:title" content={title} />
     <meta property="twitter:description" content={description} />
 
     <link rel="icon" type="image/jpeg" href="/avatar.jpg" />
 
-    <!-- Theme & Lang Init script (avoids FOUC) -->
-    <script is:inline>
-      (function () {
-        const savedTheme = localStorage.getItem('theme');
-        const theme = savedTheme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-        document.documentElement.setAttribute('data-theme', theme);
-
-        const savedLang = localStorage.getItem('lang');
-        const browserLang = navigator.language && navigator.language.startsWith('en') ? 'en' : 'pt';
-        const lang = savedLang || browserLang;
-        document.documentElement.setAttribute('lang', lang);
-      })();
-    </script>
+    {editorial && (
+      <>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&family=DM+Sans:opsz,wght@9..40,400;9..40,700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap"
+          rel="stylesheet"
+        />
+      </>
+    )}
   </head>
   <body>
     <slot />
