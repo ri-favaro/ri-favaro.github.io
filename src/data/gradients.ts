@@ -1,6 +1,4 @@
-export type GradientId = 'aurora-field' | 'moss-light' | 'kelp-forest';
-export type GradientEffect = 'led-matrix' | 'engraving' | 'fluted-glass';
-export type ColorPolarity = 'dark' | 'light';
+export type EditorialFontId = 'space-grotesk' | 'sora' | 'ibm-plex-sans';
 
 export interface GradientStop {
   pos: number;
@@ -8,85 +6,56 @@ export interface GradientStop {
   rgb: readonly [number, number, number];
 }
 
-export interface GradientPreset {
-  id: GradientId;
-  index: string;
-  name: string;
-  effect: GradientEffect;
-  effectLabel: string;
-  specLabel: string;
-  param: number;
-  naturalPolarity: ColorPolarity;
-  fontName: string;
-  stops: readonly GradientStop[];
+export interface EditorialFontPreset {
+  id: EditorialFontId;
+  label: string;
+  cssFamily: string;
 }
 
-export const DEFAULT_GRADIENT: GradientId = 'aurora-field';
-export const GRADIENT_STORAGE_KEY = 'portfolio-gradient-v2';
+export const AURORA_FIELD = {
+  id: 'aurora-field',
+  index: '08/20',
+  name: 'Aurora field',
+  effectLabel: 'LED matrix',
+  specLabel: 'pitch 13 px',
+  pitch: 13,
+  naturalPolarity: 'dark' as const,
+  stops: [
+    { pos: 0.0, hex: '#8AAEDB', rgb: [138, 174, 219] },
+    { pos: 0.25, hex: '#9BC79F', rgb: [155, 199, 159] },
+    { pos: 0.5, hex: '#487F48', rgb: [72, 127, 72] },
+    { pos: 0.75, hex: '#0F271A', rgb: [15, 39, 26] },
+    { pos: 1.0, hex: '#050807', rgb: [5, 8, 7] },
+  ] as readonly GradientStop[],
+} as const;
 
-export const GRADIENT_PRESETS: readonly GradientPreset[] = [
+export const DEFAULT_EDITORIAL_FONT: EditorialFontId = 'space-grotesk';
+export const FONT_STORAGE_KEY = 'portfolio-editorial-font';
+
+export const EDITORIAL_FONTS: readonly EditorialFontPreset[] = [
   {
-    id: 'aurora-field',
-    index: '08/20',
-    name: 'Aurora field',
-    effect: 'led-matrix',
-    effectLabel: 'LED matrix',
-    specLabel: 'pitch 13 px',
-    param: 13,
-    naturalPolarity: 'dark',
-    fontName: 'Peugeot New',
-    stops: [
-      { pos: 0.0, hex: '#8AAEDB', rgb: [138, 174, 219] },
-      { pos: 0.25, hex: '#9BC79F', rgb: [155, 199, 159] },
-      { pos: 0.5, hex: '#487F48', rgb: [72, 127, 72] },
-      { pos: 0.75, hex: '#0F271A', rgb: [15, 39, 26] },
-      { pos: 1.0, hex: '#050807', rgb: [5, 8, 7] },
-    ],
+    id: 'space-grotesk',
+    label: 'Space Grotesk',
+    cssFamily: '"Space Grotesk", system-ui, sans-serif',
   },
   {
-    id: 'moss-light',
-    index: '06/20',
-    name: 'Moss light',
-    effect: 'engraving',
-    effectLabel: 'engraving',
-    specLabel: '3 layers at 9 px',
-    param: 9,
-    naturalPolarity: 'light',
-    fontName: 'Bricolage Grotesque',
-    stops: [
-      { pos: 0.0, hex: '#DFE3D3', rgb: [223, 227, 211] },
-      { pos: 0.25, hex: '#A6B79C', rgb: [166, 183, 156] },
-      { pos: 0.5, hex: '#5D765D', rgb: [93, 118, 93] },
-      { pos: 0.75, hex: '#223225', rgb: [34, 50, 37] },
-      { pos: 1.0, hex: '#090D0A', rgb: [9, 13, 10] },
-    ],
+    id: 'sora',
+    label: 'Sora',
+    cssFamily: '"Sora", system-ui, sans-serif',
   },
   {
-    id: 'kelp-forest',
-    index: '10/20',
-    name: 'Kelp forest',
-    effect: 'fluted-glass',
-    effectLabel: 'fluted glass',
-    specLabel: 'rib 14 px',
-    param: 14,
-    naturalPolarity: 'dark',
-    fontName: 'Newsreader',
-    stops: [
-      { pos: 0.0, hex: '#08130F', rgb: [8, 19, 15] },
-      { pos: 0.25, hex: '#15332F', rgb: [21, 51, 47] },
-      { pos: 0.5, hex: '#51664D', rgb: [81, 102, 77] },
-      { pos: 0.75, hex: '#A5A36E', rgb: [165, 163, 110] },
-      { pos: 1.0, hex: '#E3D7A4', rgb: [227, 215, 164] },
-    ],
+    id: 'ibm-plex-sans',
+    label: 'IBM Plex Sans',
+    cssFamily: '"IBM Plex Sans", system-ui, sans-serif',
   },
 ] as const;
 
-export function isGradientId(value: string | null | undefined): value is GradientId {
-  return value === 'aurora-field' || value === 'moss-light' || value === 'kelp-forest';
+export function isEditorialFontId(value: string | null | undefined): value is EditorialFontId {
+  return value === 'space-grotesk' || value === 'sora' || value === 'ibm-plex-sans';
 }
 
-export function getGradientPreset(id: GradientId): GradientPreset {
-  return GRADIENT_PRESETS.find((preset) => preset.id === id) ?? GRADIENT_PRESETS[0];
+export function getEditorialFont(id: EditorialFontId): EditorialFontPreset {
+  return EDITORIAL_FONTS.find((font) => font.id === id) ?? EDITORIAL_FONTS[0];
 }
 
 export function sampleGradient(

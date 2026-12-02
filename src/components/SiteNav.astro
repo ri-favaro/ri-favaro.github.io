@@ -1,5 +1,5 @@
 ---
-import { GRADIENT_PRESETS } from '../data/gradients';
+import { EDITORIAL_FONTS } from '../data/gradients';
 import Controls from './Controls.astro';
 
 interface Props {
@@ -37,16 +37,15 @@ const navItems = [
       </div>
 
       <div class="ed-header-tools">
-        <div class="ed-gradient-switcher" role="group" aria-label="Gradiente visual">
-          {GRADIENT_PRESETS.map((preset) => (
+        <div class="ed-font-switcher" role="group" aria-label="Fonte tipográfica">
+          {EDITORIAL_FONTS.map((font) => (
             <button
               type="button"
-              class="ed-gradient-btn"
-              data-gradient-choice={preset.id}
-              data-natural-polarity={preset.naturalPolarity}
+              class="ed-font-btn"
+              data-font-choice={font.id}
               aria-pressed="false"
             >
-              {preset.name}
+              {font.label}
             </button>
           ))}
         </div>
@@ -77,85 +76,60 @@ const navItems = [
 {editorial && (
   <script>
     import {
-      DEFAULT_GRADIENT,
-      GRADIENT_STORAGE_KEY,
-      getGradientPreset,
-      isGradientId,
+      DEFAULT_EDITORIAL_FONT,
+      FONT_STORAGE_KEY,
+      getEditorialFont,
+      isEditorialFontId,
     } from '../data/gradients';
 
-    function setupGradientSwitcher() {
-      const buttons = document.querySelectorAll<HTMLButtonElement>('[data-gradient-choice]');
+    function setupFontSwitcher() {
+      const buttons = document.querySelectorAll<HTMLButtonElement>('[data-font-choice]');
       if (!buttons.length) return;
 
-      const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
-
-      function syncUi(gradientId: string) {
-        const resolved = isGradientId(gradientId) ? gradientId : DEFAULT_GRADIENT;
-        const preset = getGradientPreset(resolved);
+      function syncUi(fontId: string) {
+        const resolved = isEditorialFontId(fontId) ? fontId : DEFAULT_EDITORIAL_FONT;
+        const preset = getEditorialFont(resolved);
 
         for (const button of buttons) {
           button.setAttribute(
             'aria-pressed',
-            button.dataset.gradientChoice === resolved ? 'true' : 'false',
+            button.dataset.fontChoice === resolved ? 'true' : 'false',
           );
         }
 
-        for (const node of document.querySelectorAll<HTMLElement>('[data-specimen-label]')) {
-          node.textContent = `${preset.index} ${preset.name} · ${preset.effectLabel} ${preset.specLabel}`;
-        }
-
         for (const node of document.querySelectorAll<HTMLElement>('[data-specimen-font]')) {
-          node.textContent = `${preset.fontName} (Regular, Bold)`;
+          node.textContent = `${preset.label} (Regular, Bold)`;
         }
       }
 
-      const initial = document.documentElement.getAttribute('data-gradient') || DEFAULT_GRADIENT;
+      const initial = document.documentElement.getAttribute('data-font') || DEFAULT_EDITORIAL_FONT;
       syncUi(initial);
 
       for (const button of buttons) {
         button.addEventListener('click', () => {
-          const choice = button.dataset.gradientChoice;
-          if (!isGradientId(choice)) return;
+          const choice = button.dataset.fontChoice;
+          if (!isEditorialFontId(choice)) return;
 
-          const preset = getGradientPreset(choice);
-          document.documentElement.setAttribute('data-gradient', choice);
-          document.documentElement.setAttribute('data-theme', preset.naturalPolarity);
-          if (meta) {
-            meta.content = preset.naturalPolarity;
-          }
-
+          document.documentElement.setAttribute('data-font', choice);
           try {
-            localStorage.setItem(GRADIENT_STORAGE_KEY, choice);
-            localStorage.removeItem('theme');
+            localStorage.setItem(FONT_STORAGE_KEY, choice);
           } catch {}
-
           syncUi(choice);
-          window.dispatchEvent(new CustomEvent('portfolio:gradient-change', { detail: choice }));
         });
       }
 
       window.addEventListener('storage', (event) => {
-        if (event.key === GRADIENT_STORAGE_KEY && isGradientId(event.newValue)) {
-          const preset = getGradientPreset(event.newValue);
-          document.documentElement.setAttribute('data-gradient', event.newValue);
-          if (!localStorage.getItem('theme')) {
-            document.documentElement.setAttribute('data-theme', preset.naturalPolarity);
-            if (meta) {
-              meta.content = preset.naturalPolarity;
-            }
-          }
+        if (event.key === FONT_STORAGE_KEY && isEditorialFontId(event.newValue)) {
+          document.documentElement.setAttribute('data-font', event.newValue);
           syncUi(event.newValue);
-          window.dispatchEvent(
-            new CustomEvent('portfolio:gradient-change', { detail: event.newValue }),
-          );
         }
       });
     }
 
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', setupGradientSwitcher);
+      document.addEventListener('DOMContentLoaded', setupFontSwitcher);
     } else {
-      setupGradientSwitcher();
+      setupFontSwitcher();
     }
   </script>
 )}

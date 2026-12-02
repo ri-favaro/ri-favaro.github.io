@@ -23,30 +23,29 @@ const {
     <meta name="color-scheme" content="light dark" />
     <script is:inline define:vars={{ editorial }}>
       (function () {
-        const naturalPolarities = {
-          'moss-light': 'light',
-          'aurora-field': 'dark',
-          'kelp-forest': 'dark',
+        const validFonts = {
+          'space-grotesk': true,
+          sora: true,
+          'ibm-plex-sans': true,
         };
         const root = document.documentElement;
         const meta = document.querySelector('meta[name="color-scheme"]');
 
         let savedTheme = null;
         let savedLang = null;
-        let savedGradient = null;
+        let savedFont = null;
         try {
           savedTheme = localStorage.getItem('theme');
           savedLang = localStorage.getItem('lang');
-          savedGradient = localStorage.getItem('portfolio-gradient-v2');
+          savedFont = localStorage.getItem('portfolio-editorial-font');
         } catch {}
 
-        const gradient =
-          savedGradient && Object.prototype.hasOwnProperty.call(naturalPolarities, savedGradient)
-            ? savedGradient
-            : 'aurora-field';
-
         if (editorial) {
-          root.setAttribute('data-gradient', gradient);
+          const font =
+            savedFont && Object.prototype.hasOwnProperty.call(validFonts, savedFont)
+              ? savedFont
+              : 'space-grotesk';
+          root.setAttribute('data-font', font);
         }
 
         const systemTheme = window.matchMedia('(prefers-color-scheme: light)').matches
@@ -56,7 +55,7 @@ const {
           savedTheme === 'light' || savedTheme === 'dark'
             ? savedTheme
             : editorial
-              ? naturalPolarities[gradient]
+              ? 'dark'
               : systemTheme;
 
         root.setAttribute('data-theme', resolvedTheme);
@@ -93,12 +92,10 @@ const {
 
     {editorial && (
       <>
-        <link rel="preload" href="/fonts/PeugeotNewRegular.woff" as="font" type="font/woff" crossorigin />
-        <link rel="preload" href="/fonts/PeugeotNewBold.woff" as="font" type="font/woff" crossorigin />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
-          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;700&family=Sora:wght@400;700&family=Space+Grotesk:wght@400;700&display=swap"
           rel="stylesheet"
         />
       </>

@@ -1,19 +1,3 @@
-@font-face {
-  font-family: "Peugeot New";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/PeugeotNewRegular.woff") format("woff");
-}
-
-@font-face {
-  font-family: "Peugeot New";
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url("/fonts/PeugeotNewBold.woff") format("woff");
-}
-
 :root {
   color-scheme: light dark;
 }
@@ -32,13 +16,7 @@ html.is-editorial {
   --t-body: 0.96875rem;
   --t-small: 0.8125rem;
 
-  scroll-behavior: auto;
-  font-weight: 400;
-}
-
-html.is-editorial,
-html.is-editorial[data-gradient="aurora-field"] {
-  --ed-font: "Peugeot New", system-ui, sans-serif;
+  --ed-font: "Space Grotesk", system-ui, sans-serif;
   --ed-surface-1: #050807;
   --ed-surface-2: #0F271A;
   --ed-surface-3: #9BC79F;
@@ -50,9 +28,24 @@ html.is-editorial[data-gradient="aurora-field"] {
   --ed-accent-ink: #050807;
   --ed-accent-hover-bg: #9BC79F;
   --ed-mid: #487F48;
+
+  scroll-behavior: auto;
+  font-weight: 400;
 }
 
-html.is-editorial[data-gradient="aurora-field"][data-theme="light"] {
+html.is-editorial[data-font="space-grotesk"] {
+  --ed-font: "Space Grotesk", system-ui, sans-serif;
+}
+
+html.is-editorial[data-font="sora"] {
+  --ed-font: "Sora", system-ui, sans-serif;
+}
+
+html.is-editorial[data-font="ibm-plex-sans"] {
+  --ed-font: "IBM Plex Sans", system-ui, sans-serif;
+}
+
+html.is-editorial[data-theme="light"] {
   --ed-surface-1: #9BC79F;
   --ed-surface-2: #8AAEDB;
   --ed-surface-3: #050807;
@@ -64,64 +57,6 @@ html.is-editorial[data-gradient="aurora-field"][data-theme="light"] {
   --ed-accent-ink: #9BC79F;
   --ed-accent-hover-bg: #0F271A;
   --ed-mid: #487F48;
-}
-
-html.is-editorial[data-gradient="moss-light"] {
-  --ed-font: "Bricolage Grotesque", system-ui, sans-serif;
-  --ed-surface-1: #DFE3D3;
-  --ed-surface-2: #A6B79C;
-  --ed-surface-3: #090D0A;
-  --ed-ink: #090D0A;
-  --ed-ink-muted: #223225;
-  --ed-ink-on-3: #DFE3D3;
-  --ed-ink-on-3-muted: #A6B79C;
-  --ed-accent-bg: #090D0A;
-  --ed-accent-ink: #DFE3D3;
-  --ed-accent-hover-bg: #223225;
-  --ed-mid: #5D765D;
-}
-
-html.is-editorial[data-gradient="moss-light"][data-theme="dark"] {
-  --ed-surface-1: #090D0A;
-  --ed-surface-2: #223225;
-  --ed-surface-3: #DFE3D3;
-  --ed-ink: #DFE3D3;
-  --ed-ink-muted: #A6B79C;
-  --ed-ink-on-3: #090D0A;
-  --ed-ink-on-3-muted: #223225;
-  --ed-accent-bg: #DFE3D3;
-  --ed-accent-ink: #090D0A;
-  --ed-accent-hover-bg: #A6B79C;
-  --ed-mid: #5D765D;
-}
-
-html.is-editorial[data-gradient="kelp-forest"] {
-  --ed-font: "Newsreader", Georgia, serif;
-  --ed-surface-1: #08130F;
-  --ed-surface-2: #15332F;
-  --ed-surface-3: #E3D7A4;
-  --ed-ink: #E3D7A4;
-  --ed-ink-muted: #A5A36E;
-  --ed-ink-on-3: #08130F;
-  --ed-ink-on-3-muted: #15332F;
-  --ed-accent-bg: #E3D7A4;
-  --ed-accent-ink: #08130F;
-  --ed-accent-hover-bg: #A5A36E;
-  --ed-mid: #51664D;
-}
-
-html.is-editorial[data-gradient="kelp-forest"][data-theme="light"] {
-  --ed-surface-1: #E3D7A4;
-  --ed-surface-2: #A5A36E;
-  --ed-surface-3: #08130F;
-  --ed-ink: #08130F;
-  --ed-ink-muted: #15332F;
-  --ed-ink-on-3: #E3D7A4;
-  --ed-ink-on-3-muted: #A5A36E;
-  --ed-accent-bg: #08130F;
-  --ed-accent-ink: #E3D7A4;
-  --ed-accent-hover-bg: #15332F;
-  --ed-mid: #51664D;
 }
 
 html.is-editorial,
@@ -210,7 +145,7 @@ html.is-editorial button:focus-visible {
   flex-wrap: wrap;
 }
 
-.ed-gradient-switcher {
+.ed-font-switcher {
   display: flex;
   align-items: center;
   gap: 2px;
@@ -218,7 +153,7 @@ html.is-editorial button:focus-visible {
   padding: 3px;
 }
 
-.ed-gradient-btn {
+.ed-font-btn {
   appearance: none;
   border: none;
   border-radius: 0;
@@ -231,11 +166,11 @@ html.is-editorial button:focus-visible {
   cursor: pointer;
 }
 
-.ed-gradient-btn:hover {
+.ed-font-btn:hover {
   color: var(--ed-ink);
 }
 
-.ed-gradient-btn[aria-pressed="true"] {
+.ed-font-btn[aria-pressed="true"] {
   background: var(--ed-accent-bg);
   color: var(--ed-accent-ink);
   font-weight: 700;
@@ -725,12 +660,12 @@ html.is-editorial[data-theme="light"] .ed-theme-label-light {
     gap: 12px;
   }
 
-  .ed-gradient-switcher {
+  .ed-font-switcher {
     width: 100%;
     justify-content: space-between;
   }
 
-  .ed-gradient-btn {
+  .ed-font-btn {
     flex: 1;
     padding: 6px 6px;
     text-align: center;
