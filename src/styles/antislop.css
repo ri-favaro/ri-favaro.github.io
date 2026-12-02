@@ -370,18 +370,6 @@ html.is-editorial[data-theme="light"] .ed-theme-label-light {
   object-position: center top;
 }
 
-.ed-specimen-tag {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  margin: 0;
-  background: var(--ed-surface-1);
-  color: var(--ed-ink);
-  padding: 6px 12px;
-  font-size: var(--t-small);
-  font-weight: 700;
-}
-
 .ed-section {
   padding: clamp(44px, 6vw, 72px) 0;
 }
@@ -1441,7 +1429,7 @@ html.is-editorial[data-theme="light"] .ed-theme-label-light {
 
 .ed-footer-grid {
   display: grid;
-  grid-template-columns: 4fr 4fr 4fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(20px, 3.5vw, 40px);
   margin-bottom: clamp(32px, 4vw, 48px);
 }

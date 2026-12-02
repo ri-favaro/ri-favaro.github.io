@@ -1,5 +1,4 @@
 ---
-import { AURORA_FIELD } from '../data/gradients';
 import { content, socialLinks } from '../data/translations';
 
 interface Props {
@@ -72,19 +71,6 @@ const { showStatement = false } = Astro.props;
           <li>
             <a href="/skills">Skills</a>
           </li>
-        </ul>
-      </div>
-
-      <div>
-        <p class="ed-footer-label">
-          <span data-lang="pt">Sistema Visual</span>
-          <span data-lang="en">Visual System</span>
-        </p>
-        <ul class="ed-footer-list">
-          <li>
-            {AURORA_FIELD.index} {AURORA_FIELD.name} · {AURORA_FIELD.effectLabel} {AURORA_FIELD.specLabel}
-          </li>
-          <li>{AURORA_FIELD.fontName} (Regular, Bold)</li>
         </ul>
       </div>
     </div>
