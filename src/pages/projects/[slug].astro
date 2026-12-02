@@ -75,6 +75,33 @@ const { project, prevProject, nextProject } = Astro.props;
         )}
       </header>
 
+      {project.caseStudy.gallery && project.caseStudy.gallery.length > 0 && (
+        <section class="case-study-section case-study-gallery-section">
+          <h2>
+            <span data-lang="pt">Interface &amp; Capturas</span>
+            <span data-lang="en">Interface &amp; Screenshots</span>
+          </h2>
+          <div class="case-study-gallery">
+            {project.caseStudy.gallery.map((shot) => (
+              <figure
+                class={shot.featured ? 'case-study-figure case-study-figure-featured' : 'case-study-figure'}
+              >
+                <img
+                  src={shot.src}
+                  alt={shot.alt.pt}
+                  loading={shot.featured ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+                <figcaption>
+                  <span data-lang="pt">{shot.caption.pt}</span>
+                  <span data-lang="en">{shot.caption.en}</span>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section class="case-study-section">
         <h2>
           <span data-lang="pt">Contexto</span>

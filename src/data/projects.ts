@@ -1,3 +1,16 @@
+export interface ProjectScreenshot {
+  src: string;
+  alt: {
+    pt: string;
+    en: string;
+  };
+  caption: {
+    pt: string;
+    en: string;
+  };
+  featured?: boolean;
+}
+
 export interface ProjectCaseStudy {
   period: string;
   role: {
@@ -16,6 +29,7 @@ export interface ProjectCaseStudy {
     pt: string[];
     en: string[];
   };
+  gallery?: ProjectScreenshot[];
 }
 
 export interface Project {
@@ -137,6 +151,96 @@ export const projects: Project[] = [
           'Lean stack built with Tauri v2 (Rust), React, TypeScript, Tailwind CSS, and SQLite with zero cloud dependency for local capture.',
         ],
       },
+    },
+  },
+  {
+    id: 'free-my-tv-webos',
+    title: {
+      pt: 'Free My TV (LG webOS) — Home Screen 60fps Sem Anúncios',
+      en: 'Free My TV (LG webOS) — Ad-Free 60fps Home Screen',
+    },
+    description: {
+      pt: 'Tela inicial alternativa open source a 60fps para Smart TVs LG webOS (3.0 a 24+), sem anúncios, sem telemetria e sem necessidade de root. Split Dashboard em Preto OLED Puro com previsão do tempo de 7 dias (Open-Meteo), prateleira 4×2 de apps e HDMI via barramento IPC Luna, pacote .ipk zero-framework (<80 KB) e instalador Python com descoberta SSDP e pareamento SSH.',
+      en: 'Open-source 60fps replacement home screen for LG webOS Smart TVs (3.0 to 24+) with zero ads, zero telemetry, and no root required. Features an OLED Pure Black Split Dashboard with 7-day weather (Open-Meteo), a 4×2 app and HDMI shelf over the webOS Luna IPC bus, a zero-framework .ipk package (<80 KB), and a Python SSDP/SSH installer.',
+    },
+    tags: ['LG webOS', 'Luna IPC', 'HTML5/CSS3/JS', 'Python', 'SSDP/SSH', 'Open-Meteo'],
+    link: 'https://github.com/ri-favaro/FreeMyTvWebOS-RF',
+    linkText: {
+      pt: 'Ver no GitHub',
+      en: 'View on GitHub',
+    },
+    caseStudy: {
+      period: '2026',
+      role: {
+        pt: 'Criador & Engenheiro Principal',
+        en: 'Creator & Lead Engineer',
+      },
+      context: {
+        pt: 'Smart TVs LG modernas (webOS 6 a 24) substituíram a barra clássica por um portal lento cheio de banners patrocinados, travamentos de 3 a 5 segundos e telemetria em segundo plano. O Free My TV traz uma interface limpa e instantânea que roda 100% embarcada na memória interna da TV, sem exigir root nem PC ligado após a instalação.',
+        en: 'Modern LG Smart TVs (webOS 6 to 24) replaced the snappy classic launcher with a sluggish full-screen portal packed with ad banners, 3–5 second lag spikes, and background telemetry. Free My TV delivers an instant, clean glass dashboard running 100% onboard the TV’s internal flash with no root and no PC required after installation.',
+      },
+      architecture: {
+        pt: [
+          'Interface autocontida em HTML5, CSS3 e JavaScript puro acelerado por hardware (zero frameworks, pacote .ipk abaixo de 80 KB), com Split Dashboard em Preto OLED Puro, suporte completo a Magic Remote e D-Pad e protetor de tela anti-burn-in.',
+          'Comunicação IPC direta pelo barramento Luna do webOS (luna://com.webos.applicationManager/launch e listLaunchPoints, com fallback para Homebrew Channel), descobrindo apps instalados automaticamente e abrindo-os em ~100ms.',
+          'Clima ao vivo de 7 dias e gaveta horária via Open-Meteo (sem chave de API), personalizador completo direto na TV (prateleira de apps, entradas HDMI, temas, relógio, modo de performance) e suporte bilíngue (EN/PT-BR).',
+          'Tooling multiplataforma em Python: build.py para empacotamento .ipk (ares-package com fallback em Python puro) e install.py com descoberta automática da TV via SSDP, pareamento de chave SSH e instalação via LG Developer Mode ou Termux.',
+        ],
+        en: [
+          'Self-contained hardware-accelerated UI in vanilla HTML5, CSS3, and JavaScript (zero frameworks, <80 KB .ipk package), featuring an OLED Pure Black Split Dashboard, full Magic Remote + D-Pad navigation, and an OLED burn-in idle screensaver.',
+          'Direct IPC over the webOS Luna bus (luna://com.webos.applicationManager/launch and listLaunchPoints, with automatic Homebrew Channel fallback) to auto-detect installed TV apps and launch them in ~100ms.',
+          'Live 7-day weather and slide-out hourly drawer powered by Open-Meteo (zero API key), on-TV customizer modal (app shelf, HDMI inputs, themes, clock, performance mode), and native multi-language support (EN/PT-BR).',
+          'Cross-platform Python tooling: build.py for .ipk packaging (ares-package with pure-Python fallback) and install.py handling automatic SSDP TV discovery, SSH key pairing, and Luna installation on unrooted TVs via LG Developer Mode or Termux.',
+        ],
+      },
+      highlights: {
+        pt: [
+          'Inicialização a frio abaixo de 0,2s a 60 FPS travados (vs. 3,5–5,0s na Home padrão do webOS 24), com 0% de anúncios e zero telemetria.',
+          'Instalação segura, reversível e sem root em TVs LG webOS 3.0 a 24+, com atalho de acesso rápido em 1 segundo pela tecla numérica do Magic Remote.',
+          'Projeto open source sob licença MIT com documentação bilíngue e fluxo de instalação em 1 comando para Windows, macOS, Linux e Android (Termux).',
+        ],
+        en: [
+          'Sub-0.2s cold load at a locked 60 FPS (vs. 3.5–5.0s on stock webOS 24 Home), with 0% ads and zero telemetry.',
+          'Safe, reversible, unrooted installation on LG webOS 3.0 to 24+ TVs, with 1-second Quick Access shortcut binding on the Magic Remote.',
+          'MIT-licensed open-source release with bilingual documentation and a 1-command install workflow across Windows, macOS, Linux, and Android (Termux).',
+        ],
+      },
+      gallery: [
+        {
+          src: '/projects/free-my-tv-webos/preview.png',
+          featured: true,
+          alt: {
+            pt: 'Split Dashboard do Free My TV em Preto OLED Puro com previsão de 7 dias e prateleira de apps 4×2',
+            en: 'Free My TV OLED Pure Black Split Dashboard with 7-day weather forecast and 4×2 app shelf',
+          },
+          caption: {
+            pt: 'Split Dashboard em Preto OLED Puro: previsão semanal à esquerda e prateleira 4×2 de apps e HDMI à direita.',
+            en: 'OLED Pure Black Split Dashboard: weekly weather forecast on the left and 4×2 app & HDMI shelf on the right.',
+          },
+        },
+        {
+          src: '/projects/free-my-tv-webos/screenshot-customize.png',
+          alt: {
+            pt: 'Menu de personalização na TV para apps, entradas HDMI, tema, relógio e idioma',
+            en: 'On-TV Customize modal for app shelf, HDMI inputs, theme, clock, and language',
+          },
+          caption: {
+            pt: 'Personalizador na TV: seleção de apps instalados, entradas HDMI, temas e idioma direto pelo controle.',
+            en: 'On-TV customizer: pick installed apps, HDMI inputs, themes, and language directly with the remote.',
+          },
+        },
+        {
+          src: '/projects/free-my-tv-webos/screenshot-weather.png',
+          alt: {
+            pt: 'Gaveta lateral de clima com previsão hora a hora e horários de nascer e pôr do sol',
+            en: 'Slide-out weather drawer showing hourly forecast alongside sunrise and sunset times',
+          },
+          caption: {
+            pt: 'Gaveta de clima e sol com previsão horária via Open-Meteo sem chave de API.',
+            en: 'Weather and sun drawer with hourly forecast powered by Open-Meteo with zero API key.',
+          },
+        },
+      ],
     },
   },
   {
