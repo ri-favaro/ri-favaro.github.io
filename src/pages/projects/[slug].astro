@@ -89,6 +89,10 @@ const { project, prevProject, nextProject } = Astro.props;
                 <img
                   src={shot.src}
                   alt={shot.alt.pt}
+                  data-alt-pt={shot.alt.pt}
+                  data-alt-en={shot.alt.en}
+                  width="1920"
+                  height="1080"
                   loading={shot.featured ? 'eager' : 'lazy'}
                   decoding="async"
                 />

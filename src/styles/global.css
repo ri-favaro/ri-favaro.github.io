@@ -699,8 +699,8 @@ h2::after {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
-  padding: 0.65rem;
-  border-radius: 14px;
+  padding: 0.5rem;
+  border-radius: 16px;
   background: var(--card-bg);
   border: 1px solid var(--border);
 }

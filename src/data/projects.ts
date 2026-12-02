@@ -160,15 +160,10 @@ export const projects: Project[] = [
       en: 'Free My TV (LG webOS) — Ad-Free 60fps Home Screen',
     },
     description: {
-      pt: 'Tela inicial alternativa open source a 60fps para Smart TVs LG webOS (3.0 a 24+), sem anúncios, sem telemetria e sem necessidade de root. Split Dashboard em Preto OLED Puro com previsão do tempo de 7 dias (Open-Meteo), prateleira 4×2 de apps e HDMI via barramento IPC Luna, pacote .ipk zero-framework (<80 KB) e instalador Python com descoberta SSDP e pareamento SSH.',
-      en: 'Open-source 60fps replacement home screen for LG webOS Smart TVs (3.0 to 24+) with zero ads, zero telemetry, and no root required. Features an OLED Pure Black Split Dashboard with 7-day weather (Open-Meteo), a 4×2 app and HDMI shelf over the webOS Luna IPC bus, a zero-framework .ipk package (<80 KB), and a Python SSDP/SSH installer.',
+      pt: 'Tela inicial alternativa a 60fps para Smart TVs LG webOS (3.0 a 24+), sem anúncios, sem telemetria e sem necessidade de root. Split Dashboard em Preto OLED Puro com previsão do tempo de 7 dias (Open-Meteo), prateleira 4×2 de apps e HDMI via barramento IPC Luna, pacote .ipk zero-framework (<80 KB) e instalador Python com descoberta SSDP e pareamento SSH.',
+      en: '60fps replacement home screen for LG webOS Smart TVs (3.0 to 24+) with zero ads, zero telemetry, and no root required. Features an OLED Pure Black Split Dashboard with 7-day weather (Open-Meteo), a 4×2 app and HDMI shelf over the webOS Luna IPC bus, a zero-framework .ipk package (<80 KB), and a Python SSDP/SSH installer.',
     },
     tags: ['LG webOS', 'Luna IPC', 'HTML5/CSS3/JS', 'Python', 'SSDP/SSH', 'Open-Meteo'],
-    link: 'https://github.com/ri-favaro/FreeMyTvWebOS-RF',
-    linkText: {
-      pt: 'Ver no GitHub',
-      en: 'View on GitHub',
-    },
     caseStudy: {
       period: '2026',
       role: {
@@ -197,12 +192,12 @@ export const projects: Project[] = [
         pt: [
           'Inicialização a frio abaixo de 0,2s a 60 FPS travados (vs. 3,5–5,0s na Home padrão do webOS 24), com 0% de anúncios e zero telemetria.',
           'Instalação segura, reversível e sem root em TVs LG webOS 3.0 a 24+, com atalho de acesso rápido em 1 segundo pela tecla numérica do Magic Remote.',
-          'Projeto open source sob licença MIT com documentação bilíngue e fluxo de instalação em 1 comando para Windows, macOS, Linux e Android (Termux).',
+          'Empacotamento multiplataforma com documentação bilíngue e fluxo de instalação em 1 comando para Windows, macOS, Linux e Android (Termux).',
         ],
         en: [
           'Sub-0.2s cold load at a locked 60 FPS (vs. 3.5–5.0s on stock webOS 24 Home), with 0% ads and zero telemetry.',
           'Safe, reversible, unrooted installation on LG webOS 3.0 to 24+ TVs, with 1-second Quick Access shortcut binding on the Magic Remote.',
-          'MIT-licensed open-source release with bilingual documentation and a 1-command install workflow across Windows, macOS, Linux, and Android (Termux).',
+          'Cross-platform packaging with bilingual documentation and a 1-command install workflow across Windows, macOS, Linux, and Android (Termux).',
         ],
       },
       gallery: [
