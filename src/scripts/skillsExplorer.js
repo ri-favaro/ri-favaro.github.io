@@ -2,7 +2,7 @@ function initSkillsExplorer() {
   const data = window.__SKILLS_DATA__;
   if (!data) return;
 
-  const { SKILLS, WORKFLOWS, GRAPH_NODES, GRAPH_EDGES, CAT_COLORS } = data;
+  const { SKILLS, WORKFLOWS, GRAPH_NODES, GRAPH_EDGES } = data;
   const skillById = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
 
   let activeTab = 'all';
@@ -51,7 +51,6 @@ function initSkillsExplorer() {
   }
 
   function buildCardHtml(s) {
-    const c = CAT_COLORS[s.category] || CAT_COLORS.Core;
     const rel = s.relations || {};
     const relRows = [];
     const lang = getCurrentLang();
@@ -96,7 +95,7 @@ function initSkillsExplorer() {
             <span class="card-cmd">${escapeHtml(s.command)}</span>
           </div>
           <div class="badges">
-            <span class="cat-badge" data-cat="${escapeHtml(s.category)}" style="background:${c.bg};color:${c.text};border-color:${c.border}">${escapeHtml(s.category)}</span>
+            <span class="cat-badge" data-cat="${escapeHtml(s.category)}">${escapeHtml(s.category)}</span>
             ${s.manualOnly ? `<span class="manual-badge" title="disable-model-invocation: true">${manualBadgeText}</span>` : ''}
           </div>
         </div>
@@ -104,7 +103,7 @@ function initSkillsExplorer() {
         <div class="example-box">
           <div class="example-label">
             <span>${exampleLabelText}</span>
-            <button class="copy-btn" data-copy="${escapeHtml(s.example)}">${copyText}</button>
+            <button type="button" class="copy-btn" data-copy="${escapeHtml(s.example)}">${copyText}</button>
           </div>
           <pre class="example-code">${escapeHtml(s.example)}</pre>
         </div>
@@ -138,10 +137,10 @@ function initSkillsExplorer() {
           : `Exibindo ${skillsFiltered.length} de 34 skills`;
     }
     if (principlesCountLabel) {
-      principlesCountLabel.innerHTML =
+      principlesCountLabel.textContent =
         lang === 'en'
-          ? `Showing ${principlesFiltered.length} of 24 principles (<code>principle-*</code>)`
-          : `Exibindo ${principlesFiltered.length} de 24 princípios (<code>principle-*</code>)`;
+          ? `Showing ${principlesFiltered.length} of 24 principles (principle-*)`
+          : `Exibindo ${principlesFiltered.length} de 24 princípios (principle-*)`;
     }
 
     const skillsGrid = document.getElementById('skills-grid');
@@ -211,14 +210,8 @@ function initSkillsExplorer() {
     if (skillsFiltersEl) {
       skillsFiltersEl.innerHTML = skillCats
         .map((cat) => {
-          const dotColor = CAT_COLORS[cat]?.dot || 'var(--accent)';
           const label = cat === 'Todas' && lang === 'en' ? 'All' : cat;
-          return `
-            <button class="chip-btn ${skillCatFilter === cat ? 'active' : ''}" data-cat-skill="${cat}">
-              <span class="chip-dot" style="background-color: ${cat === 'Todas' ? 'var(--accent)' : dotColor}"></span>
-              <span>${label}</span>
-            </button>
-          `;
+          return `<button type="button" class="chip-btn ${skillCatFilter === cat ? 'active' : ''}" data-cat-skill="${cat}">${label}</button>`;
         })
         .join('');
     }
@@ -231,14 +224,8 @@ function initSkillsExplorer() {
     if (pFiltersEl) {
       pFiltersEl.innerHTML = pCats
         .map((cat) => {
-          const dotColor = CAT_COLORS[cat]?.dot || 'var(--accent)';
           const label = cat === 'Todas' && lang === 'en' ? 'All' : cat;
-          return `
-            <button class="chip-btn ${principleCatFilter === cat ? 'active' : ''}" data-cat-principle="${cat}">
-              <span class="chip-dot" style="background-color: ${cat === 'Todas' ? 'var(--accent)' : dotColor}"></span>
-              <span>${label}</span>
-            </button>
-          `;
+          return `<button type="button" class="chip-btn ${principleCatFilter === cat ? 'active' : ''}" data-cat-principle="${cat}">${label}</button>`;
         })
         .join('');
     }
@@ -248,14 +235,8 @@ function initSkillsExplorer() {
     if (gFiltersEl) {
       gFiltersEl.innerHTML = gCats
         .map((c) => {
-          const dotColor = CAT_COLORS[c]?.dot || 'var(--accent)';
           const label = c === 'Todos' && lang === 'en' ? 'All' : c;
-          return `
-            <button class="chip-btn ${graphClusterFilter === c ? 'active' : ''}" data-cluster="${c}">
-              <span class="chip-dot" style="background-color: ${c === 'Todos' ? 'var(--accent)' : dotColor}"></span>
-              <span>${label}</span>
-            </button>
-          `;
+          return `<button type="button" class="chip-btn ${graphClusterFilter === c ? 'active' : ''}" data-cluster="${c}">${label}</button>`;
         })
         .join('');
     }
@@ -278,27 +259,27 @@ function initSkillsExplorer() {
       lbl: e.label,
     }));
 
-    const outTitle = lang === 'en' ? 'CALLS / ORCHESTRATES' : 'CHAMA / DIRECIONA PARA';
-    const inTitle = lang === 'en' ? 'CALLED BY' : 'CHAMADA POR';
+    const outTitle = lang === 'en' ? 'Calls / Orchestrates' : 'Chama / Direciona para';
+    const inTitle = lang === 'en' ? 'Called by' : 'Chamada por';
     const jumpBtnText =
-      lang === 'en' ? 'View Full Card & Example →' : 'Ver card e exemplo completo →';
+      lang === 'en' ? 'View full card and example' : 'Ver card e exemplo completo';
 
     box.innerHTML = `
       <div>
-        <h4 style="margin:0;font-family:ui-monospace,monospace;font-size:1.1rem;color:var(--accent);">/${escapeHtml(s.id)}</h4>
-        <span class="cat-badge" data-cat="${escapeHtml(s.category)}" style="display:inline-block;margin-top:6px;background:${CAT_COLORS[s.category].bg};color:${CAT_COLORS[s.category].text};border-color:${CAT_COLORS[s.category].border}">${escapeHtml(s.category)}</span>
+        <h4>/${escapeHtml(s.id)}</h4>
+        <span class="cat-badge" data-cat="${escapeHtml(s.category)}">${escapeHtml(s.category)}</span>
       </div>
-      <p style="margin:0;font-size:0.86rem;color:var(--text-muted);line-height:1.5;">${escapeHtml(summary)}</p>
+      <p>${escapeHtml(summary)}</p>
       ${
         outgoing.length
           ? `
-        <div>
-          <div style="font-size:0.72rem;color:var(--text-muted);font-weight:600;margin-bottom:5px;letter-spacing:0.04em;">${outTitle}</div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <div class="relations-block">
+          <span class="rel-lbl">${outTitle}</span>
+          <div class="rel-row">
             ${outgoing
               .map(
                 (o) =>
-                  `<button class="rel-link" data-node-select="${o.id}">/${o.id} (${o.lbl})</button>`,
+                  `<button type="button" class="rel-link" data-node-select="${o.id}">/${o.id} (${o.lbl})</button>`,
               )
               .join('')}
           </div>
@@ -308,17 +289,20 @@ function initSkillsExplorer() {
       ${
         incoming.length
           ? `
-        <div>
-          <div style="font-size:0.72rem;color:var(--text-muted);font-weight:600;margin-bottom:5px;letter-spacing:0.04em;">${inTitle}</div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <div class="relations-block">
+          <span class="rel-lbl">${inTitle}</span>
+          <div class="rel-row">
             ${incoming
-              .map((i) => `<button class="rel-link" data-node-select="${i.id}">/${i.id}</button>`)
+              .map(
+                (i) =>
+                  `<button type="button" class="rel-link" data-node-select="${i.id}">/${i.id}</button>`,
+              )
               .join('')}
           </div>
         </div>`
           : ''
       }
-      <button class="btn-primary" style="margin-top:auto;width:100%;justify-content:center;" data-jump="${s.id}">
+      <button type="button" class="ed-cta" data-jump="${s.id}">
         ${jumpBtnText}
       </button>
     `;
@@ -351,7 +335,6 @@ function initSkillsExplorer() {
     }).join('');
 
     const nodesHtml = GRAPH_NODES.map((n) => {
-      const c = CAT_COLORS[n.cluster] || CAT_COLORS.Core;
       const clusterMatch = graphClusterFilter === 'Todos' || n.cluster === graphClusterFilter;
       const isSel = n.id === activeId;
       const isConn = connectedIds.has(n.id);
@@ -364,7 +347,7 @@ function initSkillsExplorer() {
            aria-label="/${escapeHtml(n.id)}"
            aria-pressed="${isSel}">
           <circle class="graph-node-hit" cx="${n.x}" cy="${n.y}" r="${Math.max(n.r, 27)}" />
-          <circle class="graph-node-dot" cx="${n.x}" cy="${n.y}" r="${n.r}" fill="${c.dot}" />
+          <circle class="graph-node-dot" cx="${n.x}" cy="${n.y}" r="${n.r}" />
           <text x="${n.x}" y="${n.y + n.r + 14}">${escapeHtml(n.label)}</text>
         </g>
       `;
@@ -405,15 +388,13 @@ function initSkillsExplorer() {
     requestAnimationFrame(() => {
       const el = document.getElementById(`skill-${id}`);
       if (!el) return;
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.scrollIntoView({ behavior: 'auto', block: 'center' });
       el.classList.add('highlight');
       setTimeout(() => el.classList.remove('highlight'), 2000);
     });
   }
 
-  // Delegated event handling
   document.addEventListener('click', (e) => {
-    // Jump to skill
     const jumpBtn = e.target.closest('[data-jump]');
     if (jumpBtn) {
       e.preventDefault();
@@ -421,7 +402,6 @@ function initSkillsExplorer() {
       return;
     }
 
-    // Node select in graph or inspector
     const nodeEl = e.target.closest('[data-node-id]');
     if (nodeEl) {
       selectedGraphNode = nodeEl.dataset.nodeId;
@@ -436,14 +416,12 @@ function initSkillsExplorer() {
       return;
     }
 
-    // Tab buttons
     const tabBtn = e.target.closest('.tab-btn');
     if (tabBtn?.dataset.tab) {
       setActiveTab(tabBtn.dataset.tab);
       return;
     }
 
-    // Filter chips
     const skillChip = e.target.closest('[data-cat-skill]');
     if (skillChip) {
       skillCatFilter = skillChip.dataset.catSkill;
@@ -468,25 +446,22 @@ function initSkillsExplorer() {
       return;
     }
 
-    // Copy button
     const copyBtn = e.target.closest('[data-copy]');
     if (copyBtn) {
       const textToCopy = copyBtn.dataset.copy;
       navigator.clipboard.writeText(textToCopy).then(() => {
         const orig = copyBtn.textContent;
         const lang = getCurrentLang();
-        copyBtn.textContent = lang === 'en' ? 'Copied!' : 'Copiado!';
-        copyBtn.style.borderColor = 'var(--accent)';
+        copyBtn.textContent = lang === 'en' ? 'Copied' : 'Copiado';
+        copyBtn.classList.add('copied');
         setTimeout(() => {
           copyBtn.textContent = orig;
-          copyBtn.style.borderColor = '';
+          copyBtn.classList.remove('copied');
         }, 1400);
       });
-      return;
     }
   });
 
-  // Search input & TL;DR state handling
   const searchInput = document.getElementById('search-input');
   const searchClear = document.getElementById('search-clear');
   const graphContainer = document.getElementById('graph-canvas-container');
@@ -564,7 +539,6 @@ function initSkillsExplorer() {
     });
   }
 
-  // Keyboard shortcut '/' to search
   window.addEventListener('keydown', (e) => {
     if (e.key === '/' && document.activeElement !== searchInput) {
       e.preventDefault();
@@ -575,7 +549,6 @@ function initSkillsExplorer() {
     }
   });
 
-  // Observe language change to re-render texts
   const langObserver = new MutationObserver(() => {
     syncLanguageLabels();
     renderFilters();
@@ -588,7 +561,6 @@ function initSkillsExplorer() {
     attributeFilter: ['lang'],
   });
 
-  // Initial mount
   syncLanguageLabels();
   renderFilters();
   renderWorkflows();

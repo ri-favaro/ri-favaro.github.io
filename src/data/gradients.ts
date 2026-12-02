@@ -1,15 +1,7 @@
-export type EditorialFontId = 'space-grotesk' | 'sora' | 'ibm-plex-sans';
-
 export interface GradientStop {
   pos: number;
   hex: string;
   rgb: readonly [number, number, number];
-}
-
-export interface EditorialFontPreset {
-  id: EditorialFontId;
-  label: string;
-  cssFamily: string;
 }
 
 export const AURORA_FIELD = {
@@ -19,6 +11,7 @@ export const AURORA_FIELD = {
   effectLabel: 'LED matrix',
   specLabel: 'pitch 13 px',
   pitch: 13,
+  fontName: 'Sora',
   naturalPolarity: 'dark' as const,
   stops: [
     { pos: 0.0, hex: '#8AAEDB', rgb: [138, 174, 219] },
@@ -29,34 +22,14 @@ export const AURORA_FIELD = {
   ] as readonly GradientStop[],
 } as const;
 
-export const DEFAULT_EDITORIAL_FONT: EditorialFontId = 'space-grotesk';
-export const FONT_STORAGE_KEY = 'portfolio-editorial-font';
-
-export const EDITORIAL_FONTS: readonly EditorialFontPreset[] = [
-  {
-    id: 'space-grotesk',
-    label: 'Space Grotesk',
-    cssFamily: '"Space Grotesk", system-ui, sans-serif',
-  },
-  {
-    id: 'sora',
-    label: 'Sora',
-    cssFamily: '"Sora", system-ui, sans-serif',
-  },
-  {
-    id: 'ibm-plex-sans',
-    label: 'IBM Plex Sans',
-    cssFamily: '"IBM Plex Sans", system-ui, sans-serif',
-  },
+export const PROJECT_SLICES: readonly (readonly [number, number])[] = [
+  [0.0, 0.55],
+  [0.18, 0.78],
+  [0.35, 0.95],
+  [0.08, 0.68],
+  [0.25, 0.88],
+  [0.45, 1.0],
 ] as const;
-
-export function isEditorialFontId(value: string | null | undefined): value is EditorialFontId {
-  return value === 'space-grotesk' || value === 'sora' || value === 'ibm-plex-sans';
-}
-
-export function getEditorialFont(id: EditorialFontId): EditorialFontPreset {
-  return EDITORIAL_FONTS.find((font) => font.id === id) ?? EDITORIAL_FONTS[0];
-}
 
 export function sampleGradient(
   stops: readonly GradientStop[],

@@ -37,7 +37,7 @@ export const resumeMeta = {
     pt: 'Desenvolvedor de Software | Backend & IA',
     en: 'Software Developer | Backend & AI',
   },
-  location: 'Guarujá, SP — Brasil',
+  location: 'Guarujá, SP, Brasil',
   pdfPath: '/cv-luiz-ricardo-favaro.pdf',
   summary: {
     pt: 'Engenheiro da Computação (UNISANTA) e pós-graduando no MBA em Engenharia de Software (USP/ESALQ), com atuação prática na construção de APIs REST escaláveis, integrações críticas de sistemas, microsserviços e soluções produtivas com IA Generativa (Anthropic Claude e modelos locais). Experiência em TypeScript, Node.js (ESM), PostgreSQL, Docker e Next.js, combinada com Clean Architecture, DDD e TDD.',

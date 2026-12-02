@@ -1,13 +1,11 @@
 ---
-import { EDITORIAL_FONTS } from '../data/gradients';
 import Controls from './Controls.astro';
 
 interface Props {
-  active?: 'home' | 'projects' | 'skills' | 'resume';
-  editorial?: boolean;
+  active?: 'home' | 'projects' | 'skills' | 'resume' | 'now' | 'notes';
 }
 
-const { active = 'home', editorial = false } = Astro.props;
+const { active = 'home' } = Astro.props;
 
 const navItems = [
   { key: 'home', href: '/', pt: 'Início', en: 'Home' },
@@ -17,50 +15,15 @@ const navItems = [
 ] as const;
 ---
 
-{editorial ? (
-  <header class="ed-header">
-    <div class="ed-header-inner">
-      <div class="ed-header-left">
-        <a href="/" class="ed-brand">Luiz Ricardo Favaro</a>
-        <nav class="ed-nav" aria-label="Navegação principal">
-          {navItems.map((item) => (
-            <a
-              href={item.href}
-              class={active === item.key ? 'ed-nav-link is-active' : 'ed-nav-link'}
-              aria-current={active === item.key ? 'page' : undefined}
-            >
-              <span data-lang="pt">{item.pt}</span>
-              <span data-lang="en">{item.en}</span>
-            </a>
-          ))}
-        </nav>
-      </div>
-
-      <div class="ed-header-tools">
-        <div class="ed-font-switcher" role="group" aria-label="Fonte tipográfica">
-          {EDITORIAL_FONTS.map((font) => (
-            <button
-              type="button"
-              class="ed-font-btn"
-              data-font-choice={font.id}
-              aria-pressed="false"
-            >
-              {font.label}
-            </button>
-          ))}
-        </div>
-        <Controls inline editorial />
-      </div>
-    </div>
-  </header>
-) : (
-  <header class="site-header">
-    <div class="site-header-inner">
-      <nav class="site-nav" aria-label="Navegação principal">
+<header class="ed-header">
+  <div class="ed-header-inner">
+    <div class="ed-header-left">
+      <a href="/" class="ed-brand">Luiz Ricardo Favaro</a>
+      <nav class="ed-nav" aria-label="Navegação principal">
         {navItems.map((item) => (
           <a
             href={item.href}
-            class={active === item.key ? 'site-nav-link is-active' : 'site-nav-link'}
+            class={active === item.key ? 'ed-nav-link is-active' : 'ed-nav-link'}
             aria-current={active === item.key ? 'page' : undefined}
           >
             <span data-lang="pt">{item.pt}</span>
@@ -68,68 +31,10 @@ const navItems = [
           </a>
         ))}
       </nav>
-      <Controls inline />
     </div>
-  </header>
-)}
 
-{editorial && (
-  <script>
-    import {
-      DEFAULT_EDITORIAL_FONT,
-      FONT_STORAGE_KEY,
-      getEditorialFont,
-      isEditorialFontId,
-    } from '../data/gradients';
-
-    function setupFontSwitcher() {
-      const buttons = document.querySelectorAll<HTMLButtonElement>('[data-font-choice]');
-      if (!buttons.length) return;
-
-      function syncUi(fontId: string) {
-        const resolved = isEditorialFontId(fontId) ? fontId : DEFAULT_EDITORIAL_FONT;
-        const preset = getEditorialFont(resolved);
-
-        for (const button of buttons) {
-          button.setAttribute(
-            'aria-pressed',
-            button.dataset.fontChoice === resolved ? 'true' : 'false',
-          );
-        }
-
-        for (const node of document.querySelectorAll<HTMLElement>('[data-specimen-font]')) {
-          node.textContent = `${preset.label} (Regular, Bold)`;
-        }
-      }
-
-      const initial = document.documentElement.getAttribute('data-font') || DEFAULT_EDITORIAL_FONT;
-      syncUi(initial);
-
-      for (const button of buttons) {
-        button.addEventListener('click', () => {
-          const choice = button.dataset.fontChoice;
-          if (!isEditorialFontId(choice)) return;
-
-          document.documentElement.setAttribute('data-font', choice);
-          try {
-            localStorage.setItem(FONT_STORAGE_KEY, choice);
-          } catch {}
-          syncUi(choice);
-        });
-      }
-
-      window.addEventListener('storage', (event) => {
-        if (event.key === FONT_STORAGE_KEY && isEditorialFontId(event.newValue)) {
-          document.documentElement.setAttribute('data-font', event.newValue);
-          syncUi(event.newValue);
-        }
-      });
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', setupFontSwitcher);
-    } else {
-      setupFontSwitcher();
-    }
-  </script>
-)}
+    <div class="ed-header-tools">
+      <Controls />
+    </div>
+  </div>
+</header>

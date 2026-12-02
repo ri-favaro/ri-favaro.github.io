@@ -1,52 +1,72 @@
 ---
+import { PROJECT_SLICES, splitEditorialTitle } from '../data/gradients';
 import type { Project } from '../data/projects';
 
 interface Props {
   project: Project;
+  index?: number;
 }
 
-const { project } = Astro.props;
+const { project, index = 0 } = Astro.props;
+const ptTitle = splitEditorialTitle(project.title.pt);
+const enTitle = splitEditorialTitle(project.title.en);
+const [start, end] = PROJECT_SLICES[index % PROJECT_SLICES.length];
+const ordinal = String(index + 1).padStart(2, '0');
 ---
 
-<article class="project-card">
-  <div class="project-header">
-    <h3>
-      <a class="project-title-link" href={`/projects/${project.id}`}>
-        <span data-lang="pt">{project.title.pt}</span>
-        <span data-lang="en">{project.title.en}</span>
+<article class="ed-project-item">
+  <canvas
+    class="ed-project-swatch"
+    data-textured-gradient
+    data-start={String(start)}
+    data-end={String(end)}
+    data-horizontal="true"
+    aria-hidden="true"
+  ></canvas>
+
+  <div class="ed-project-body">
+    <p class="ed-project-meta">
+      {ordinal} / {project.caseStudy.period}
+    </p>
+
+    <h3 class="ed-project-title">
+      <a href={`/projects/${project.id}`}>
+        <span data-lang="pt">{ptTitle.name}</span>
+        <span data-lang="en">{enTitle.name}</span>
       </a>
     </h3>
-  </div>
 
-  <p>
-    <span data-lang="pt">{project.description.pt}</span>
-    <span data-lang="en">{project.description.en}</span>
-  </p>
-
-  <div class="tags">
-    {project.tags.map((tag) => (
-      <span>{tag}</span>
-    ))}
-  </div>
-
-  <div class="project-actions">
-    <a class="project-link" href={`/projects/${project.id}`}>
-      <span data-lang="pt">Ver arquitetura</span>
-      <span data-lang="en">View case study</span>
-      <span aria-hidden="true">→</span>
-    </a>
-
-    {project.link && (
-      <a
-        class="project-link project-link-secondary"
-        href={project.link}
-        target={project.isInternal ? '_self' : '_blank'}
-        rel={project.isInternal ? undefined : 'noopener noreferrer'}
-      >
-        <span data-lang="pt">{project.linkText?.pt || 'Acessar'}</span>
-        <span data-lang="en">{project.linkText?.en || 'View'}</span>
-        <span aria-hidden="true">{project.isInternal ? '→' : '↗'}</span>
-      </a>
+    {(ptTitle.subtitle || enTitle.subtitle) && (
+      <p class="ed-project-subtitle">
+        {ptTitle.subtitle && <span data-lang="pt">{ptTitle.subtitle}</span>}
+        {enTitle.subtitle && <span data-lang="en">{enTitle.subtitle}</span>}
+      </p>
     )}
+
+    <p class="ed-project-desc">
+      <span data-lang="pt">{project.description.pt}</span>
+      <span data-lang="en">{project.description.en}</span>
+    </p>
+
+    <p class="ed-project-stack">{project.tags.join(' · ')}</p>
+
+    <div class="ed-project-actions">
+      <a class="ed-text-link" href={`/projects/${project.id}`}>
+        <span data-lang="pt">Ver arquitetura</span>
+        <span data-lang="en">View case study</span>
+      </a>
+
+      {project.link && (
+        <a
+          class="ed-text-link"
+          href={project.link}
+          target={project.isInternal ? '_self' : '_blank'}
+          rel={project.isInternal ? undefined : 'noopener noreferrer'}
+        >
+          <span data-lang="pt">{project.linkText?.pt || 'Acessar'}</span>
+          <span data-lang="en">{project.linkText?.en || 'View'}</span>
+        </a>
+      )}
+    </div>
   </div>
 </article>

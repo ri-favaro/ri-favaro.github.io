@@ -1,24 +1,17 @@
 ---
+import ProjectCard from '../components/ProjectCard.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import SiteNav from '../components/SiteNav.astro';
-import { splitEditorialTitle } from '../data/gradients';
+import { AURORA_FIELD } from '../data/gradients';
 import { projects } from '../data/projects';
 import { content, skillsList, socialLinks } from '../data/translations';
 import Layout from '../layouts/Layout.astro';
 
-const projectSlices: readonly [number, number][] = [
-  [0.0, 0.55],
-  [0.18, 0.78],
-  [0.35, 0.95],
-  [0.08, 0.68],
-  [0.25, 0.88],
-  [0.45, 1.0],
-];
-
 const projectCountLabel = String(projects.length).padStart(2, '0');
 ---
 
-<Layout editorial>
-  <SiteNav active="home" editorial />
+<Layout>
+  <SiteNav active="home" />
 
   <main>
     <section class="ed-band ed-band-surface-1 ed-hero" id="hero">
@@ -66,8 +59,8 @@ const projectCountLabel = String(projects.length).padStart(2, '0');
             aria-hidden="true"
           ></canvas>
 
-          <p class="ed-specimen-tag" data-specimen-label>
-            08/20 Aurora field · LED matrix pitch 13 px
+          <p class="ed-specimen-tag">
+            {AURORA_FIELD.index} {AURORA_FIELD.name} · {AURORA_FIELD.effectLabel} {AURORA_FIELD.specLabel}
           </p>
 
           <div class="ed-portrait-frame">
@@ -161,161 +154,15 @@ const projectCountLabel = String(projects.length).padStart(2, '0');
         </div>
 
         <div class="ed-projects-grid">
-          {projects.map((project, index) => {
-            const ptTitle = splitEditorialTitle(project.title.pt);
-            const enTitle = splitEditorialTitle(project.title.en);
-            const [start, end] = projectSlices[index % projectSlices.length];
-            const ordinal = String(index + 1).padStart(2, '0');
-
-            return (
-              <article class="ed-project-item">
-                <canvas
-                  class="ed-project-swatch"
-                  data-textured-gradient
-                  data-start={String(start)}
-                  data-end={String(end)}
-                  data-horizontal="true"
-                  aria-hidden="true"
-                ></canvas>
-
-                <div class="ed-project-body">
-                  <p class="ed-project-meta">
-                    {ordinal} / {project.caseStudy.period}
-                  </p>
-
-                  <h3 class="ed-project-title">
-                    <a href={`/projects/${project.id}`}>
-                      <span data-lang="pt">{ptTitle.name}</span>
-                      <span data-lang="en">{enTitle.name}</span>
-                    </a>
-                  </h3>
-
-                  {(ptTitle.subtitle || enTitle.subtitle) && (
-                    <p class="ed-project-subtitle">
-                      {ptTitle.subtitle && <span data-lang="pt">{ptTitle.subtitle}</span>}
-                      {enTitle.subtitle && <span data-lang="en">{enTitle.subtitle}</span>}
-                    </p>
-                  )}
-
-                  <p class="ed-project-desc">
-                    <span data-lang="pt">{project.description.pt}</span>
-                    <span data-lang="en">{project.description.en}</span>
-                  </p>
-
-                  <p class="ed-project-stack">{project.tags.join(' · ')}</p>
-
-                  <div class="ed-project-actions">
-                    <a class="ed-text-link" href={`/projects/${project.id}`}>
-                      <span data-lang="pt">Ver arquitetura</span>
-                      <span data-lang="en">View case study</span>
-                    </a>
-
-                    {project.link && (
-                      <a
-                        class="ed-text-link"
-                        href={project.link}
-                        target={project.isInternal ? '_self' : '_blank'}
-                        rel={project.isInternal ? undefined : 'noopener noreferrer'}
-                      >
-                        <span data-lang="pt">{project.linkText?.pt || 'Acessar'}</span>
-                        <span data-lang="en">{project.linkText?.en || 'View'}</span>
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </article>
-            );
-          })}
+          {projects.map((project, index) => (
+            <ProjectCard project={project} index={index} />
+          ))}
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="ed-band ed-band-surface-3 ed-footer">
-    <div class="ed-band-inner">
-      <p class="ed-footer-statement">
-        <span data-lang="pt">Sistemas sólidos, integrações críticas e interfaces sem ruído.</span>
-        <span data-lang="en">Reliable systems, critical integrations, and noise-free interfaces.</span>
-      </p>
-
-      <div class="ed-footer-grid">
-        <div>
-          <p class="ed-footer-label">
-            <span data-lang="pt">{content.pt.footer.heading}</span>
-            <span data-lang="en">{content.en.footer.heading}</span>
-          </p>
-          <ul class="ed-footer-list">
-            {socialLinks.map((item) => (
-              <li>
-                <a
-                  href={item.url}
-                  target={item.url.startsWith('mailto') ? '_self' : '_blank'}
-                  rel={item.url.startsWith('mailto') ? undefined : 'noopener noreferrer'}
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <p class="ed-footer-label">
-            <span data-lang="pt">Páginas</span>
-            <span data-lang="en">Pages</span>
-          </p>
-          <ul class="ed-footer-list">
-            <li>
-              <a href="/projects">
-                <span data-lang="pt">Projetos</span>
-                <span data-lang="en">Projects</span>
-              </a>
-            </li>
-            <li>
-              <a href="/resume">
-                <span data-lang="pt">Currículo</span>
-                <span data-lang="en">Resume</span>
-              </a>
-            </li>
-            <li>
-              <a href="/now">
-                <span data-lang="pt">Agora</span>
-                <span data-lang="en">Now</span>
-              </a>
-            </li>
-            <li>
-              <a href="/notes">
-                <span data-lang="pt">Notas</span>
-                <span data-lang="en">Notes</span>
-              </a>
-            </li>
-            <li>
-              <a href="/skills">Skills</a>
-            </li>
-          </ul>
-        </div>
-
-        <div>
-          <p class="ed-footer-label">
-            <span data-lang="pt">Sistema Visual</span>
-            <span data-lang="en">Visual System</span>
-          </p>
-          <ul class="ed-footer-list">
-            <li>08/20 Aurora field · LED matrix pitch 13 px</li>
-            <li data-specimen-font>Space Grotesk (Regular, Bold)</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="ed-footer-bottom">
-        <p>
-          <span data-lang="pt">{content.pt.footer.copyright}</span>
-          <span data-lang="en">{content.en.footer.copyright}</span>
-        </p>
-        <p>ri-favaro.github.io</p>
-      </div>
-    </div>
-  </footer>
+  <SiteFooter showStatement />
 
   <script>
     import { initGradientRenderer } from '../scripts/texturedGradients';

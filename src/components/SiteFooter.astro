@@ -1,0 +1,100 @@
+---
+import { AURORA_FIELD } from '../data/gradients';
+import { content, socialLinks } from '../data/translations';
+
+interface Props {
+  showStatement?: boolean;
+}
+
+const { showStatement = false } = Astro.props;
+---
+
+<footer class="ed-band ed-band-surface-3 ed-footer">
+  <div class="ed-band-inner">
+    {showStatement && (
+      <p class="ed-footer-statement">
+        <span data-lang="pt">Sistemas sólidos, integrações críticas e interfaces sem ruído.</span>
+        <span data-lang="en">Reliable systems, critical integrations, and noise-free interfaces.</span>
+      </p>
+    )}
+
+    <div class="ed-footer-grid">
+      <div>
+        <p class="ed-footer-label">
+          <span data-lang="pt">{content.pt.footer.heading}</span>
+          <span data-lang="en">{content.en.footer.heading}</span>
+        </p>
+        <ul class="ed-footer-list">
+          {socialLinks.map((item) => (
+            <li>
+              <a
+                href={item.url}
+                target={item.url.startsWith('mailto') ? '_self' : '_blank'}
+                rel={item.url.startsWith('mailto') ? undefined : 'noopener noreferrer'}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <p class="ed-footer-label">
+          <span data-lang="pt">Páginas</span>
+          <span data-lang="en">Pages</span>
+        </p>
+        <ul class="ed-footer-list">
+          <li>
+            <a href="/projects">
+              <span data-lang="pt">Projetos</span>
+              <span data-lang="en">Projects</span>
+            </a>
+          </li>
+          <li>
+            <a href="/resume">
+              <span data-lang="pt">Currículo</span>
+              <span data-lang="en">Resume</span>
+            </a>
+          </li>
+          <li>
+            <a href="/now">
+              <span data-lang="pt">Agora</span>
+              <span data-lang="en">Now</span>
+            </a>
+          </li>
+          <li>
+            <a href="/notes">
+              <span data-lang="pt">Notas</span>
+              <span data-lang="en">Notes</span>
+            </a>
+          </li>
+          <li>
+            <a href="/skills">Skills</a>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="ed-footer-label">
+          <span data-lang="pt">Sistema Visual</span>
+          <span data-lang="en">Visual System</span>
+        </p>
+        <ul class="ed-footer-list">
+          <li>
+            {AURORA_FIELD.index} {AURORA_FIELD.name} · {AURORA_FIELD.effectLabel} {AURORA_FIELD.specLabel}
+          </li>
+          <li>{AURORA_FIELD.fontName} (Regular, Bold)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ed-footer-bottom">
+      <p>
+        <span data-lang="pt">{content.pt.footer.copyright}</span>
+        <span data-lang="en">{content.en.footer.copyright}</span>
+      </p>
+      <p>ri-favaro.github.io</p>
+    </div>
+  </div>
+</footer>

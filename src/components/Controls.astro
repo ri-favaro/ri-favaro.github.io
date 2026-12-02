@@ -1,28 +1,13 @@
----
-interface Props {
-  inline?: boolean;
-  editorial?: boolean;
-}
-
-const { inline = false, editorial = false } = Astro.props;
----
-
-<div class={editorial ? 'ed-controls' : inline ? 'controls controls-inline' : 'controls'}>
+<div class="ed-controls">
   <button id="theme-toggle" type="button" aria-label="Alternar tema" title="Alternar tema">
-    {editorial ? (
-      <>
-        <span class="ed-theme-label-light">
-          <span data-lang="pt">Claro</span>
-          <span data-lang="en">Light</span>
-        </span>
-        <span class="ed-theme-label-dark">
-          <span data-lang="pt">Escuro</span>
-          <span data-lang="en">Dark</span>
-        </span>
-      </>
-    ) : (
-      <span class="theme-icon" aria-hidden="true">🌙</span>
-    )}
+    <span class="ed-theme-label-light">
+      <span data-lang="pt">Claro</span>
+      <span data-lang="en">Light</span>
+    </span>
+    <span class="ed-theme-label-dark">
+      <span data-lang="pt">Escuro</span>
+      <span data-lang="en">Dark</span>
+    </span>
   </button>
   <button
     id="lang-toggle"
@@ -39,24 +24,12 @@ const { inline = false, editorial = false } = Astro.props;
   function setupControls() {
     const themeBtn = document.getElementById('theme-toggle');
     const langBtn = document.getElementById('lang-toggle');
-    const themeIcon = themeBtn?.querySelector('.theme-icon');
     const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
 
-    function applyTheme(nextTheme: 'light' | 'dark', persistOverride: boolean) {
+    function applyTheme(nextTheme: 'light' | 'dark') {
       document.documentElement.setAttribute('data-theme', nextTheme);
-      const isEditorial = document.documentElement.classList.contains('is-editorial');
       if (meta) {
-        meta.content = persistOverride || isEditorial ? nextTheme : 'light dark';
-      }
-      if (themeIcon) {
-        themeIcon.textContent = nextTheme === 'light' ? '☀️' : '🌙';
-      }
-    }
-
-    function updateThemeIcon() {
-      const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
-      if (themeIcon) {
-        themeIcon.textContent = currentTheme === 'light' ? '☀️' : '🌙';
+        meta.content = nextTheme;
       }
     }
 
@@ -70,28 +43,15 @@ const { inline = false, editorial = false } = Astro.props;
       }
     }
 
-    updateThemeIcon();
     syncLocalizedAlts(document.documentElement.getAttribute('lang') || 'pt');
 
     themeBtn?.addEventListener('click', () => {
       const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
       const nextTheme: 'light' | 'dark' = currentTheme === 'light' ? 'dark' : 'light';
-      const systemTheme = window.matchMedia('(prefers-color-scheme: light)').matches
-        ? 'light'
-        : 'dark';
-      const isEditorial = document.documentElement.classList.contains('is-editorial');
-
+      applyTheme(nextTheme);
       try {
-        if (!isEditorial && nextTheme === systemTheme) {
-          localStorage.removeItem('theme');
-          applyTheme(nextTheme, false);
-        } else {
-          localStorage.setItem('theme', nextTheme);
-          applyTheme(nextTheme, true);
-        }
-      } catch {
-        applyTheme(nextTheme, true);
-      }
+        localStorage.setItem('theme', nextTheme);
+      } catch {}
     });
 
     langBtn?.addEventListener('click', () => {
@@ -105,14 +65,8 @@ const { inline = false, editorial = false } = Astro.props;
     });
 
     window.addEventListener('storage', (event) => {
-      if (event.key === 'theme') {
-        const systemTheme: 'light' | 'dark' = window.matchMedia('(prefers-color-scheme: light)')
-          .matches
-          ? 'light'
-          : 'dark';
-        const resolved: 'light' | 'dark' =
-          event.newValue === 'light' || event.newValue === 'dark' ? event.newValue : systemTheme;
-        applyTheme(resolved, event.newValue === 'light' || event.newValue === 'dark');
+      if (event.key === 'theme' && (event.newValue === 'light' || event.newValue === 'dark')) {
+        applyTheme(event.newValue);
       } else if (event.key === 'lang' && (event.newValue === 'pt' || event.newValue === 'en')) {
         document.documentElement.setAttribute('lang', event.newValue);
         syncLocalizedAlts(event.newValue);

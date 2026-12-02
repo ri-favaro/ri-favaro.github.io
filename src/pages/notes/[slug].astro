@@ -1,8 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
+import SiteFooter from '../../components/SiteFooter.astro';
+import SiteNav from '../../components/SiteNav.astro';
 import Layout from '../../layouts/Layout.astro';
-import Controls from '../../components/Controls.astro';
-import { content, socialLinks } from '../../data/translations';
 
 export async function getStaticPaths() {
   const allNotes = await getCollection('notes');
@@ -26,69 +26,57 @@ const EnContent = enRendered?.Content;
 ---
 
 <Layout
-  title={`${ptEntry?.data.title ?? enEntry?.data.title} — Luiz Ricardo Favaro`}
+  title={`${ptEntry?.data.title ?? enEntry?.data.title} | Luiz Ricardo Favaro`}
   description={ptEntry?.data.summary ?? enEntry?.data.summary}
 >
-  <Controls />
+  <SiteNav active="notes" />
 
-  <main class="container">
-    <div class="page-top-bar">
-      <a href="/notes" class="back-link">
-        <span aria-hidden="true">←</span>
-        <span data-lang="pt">Todas as notas</span>
-        <span data-lang="en">All notes</span>
-      </a>
-    </div>
+  <main>
+    <article>
+      <section class="ed-band ed-band-surface-1 ed-page-header">
+        <div class="ed-band-inner ed-page-header-stack">
+          <div class="ed-top-links">
+            <a href="/notes" class="ed-text-link">
+              <span data-lang="pt">Todas as notas</span>
+              <span data-lang="en">All notes</span>
+            </a>
+          </div>
 
-    <article class="note-article">
-      <header class="note-article-header">
-        <p class="page-eyebrow tabular">
-          {ptEntry?.data.publishedAt ?? enEntry?.data.publishedAt}
-        </p>
-        <h1>
-          <span data-lang="pt">{ptEntry?.data.title}</span>
-          <span data-lang="en">{enEntry?.data.title}</span>
-        </h1>
-        <p class="page-lead">
-          <span data-lang="pt">{ptEntry?.data.summary}</span>
-          <span data-lang="en">{enEntry?.data.summary}</span>
-        </p>
-        <div class="tags">
-          {(ptEntry?.data.tags ?? []).map((tag) => (
-            <span>{tag}</span>
-          ))}
+          <p class="ed-kicker tabular">
+            {ptEntry?.data.publishedAt ?? enEntry?.data.publishedAt}
+          </p>
+
+          <h1 class="ed-display-heading">
+            <span data-lang="pt">{ptEntry?.data.title}</span>
+            <span data-lang="en">{enEntry?.data.title}</span>
+          </h1>
+
+          <p class="ed-page-lead">
+            <span data-lang="pt">{ptEntry?.data.summary}</span>
+            <span data-lang="en">{enEntry?.data.summary}</span>
+          </p>
+
+          <p class="ed-stack-line">{(ptEntry?.data.tags ?? []).join(' · ')}</p>
         </div>
-      </header>
+      </section>
 
-      {PtContent && (
-        <div class="note-prose" data-lang="pt">
-          <PtContent />
-        </div>
-      )}
+      <section class="ed-band ed-band-surface-2 ed-section">
+        <div class="ed-band-inner">
+          {PtContent && (
+            <div class="ed-prose" data-lang="pt">
+              <PtContent />
+            </div>
+          )}
 
-      {EnContent && (
-        <div class="note-prose" data-lang="en">
-          <EnContent />
+          {EnContent && (
+            <div class="ed-prose" data-lang="en">
+              <EnContent />
+            </div>
+          )}
         </div>
-      )}
+      </section>
     </article>
   </main>
 
-  <footer class="footer">
-    <div class="social-links">
-      {socialLinks.map((item) => (
-        <a
-          href={item.url}
-          target={item.url.startsWith('mailto') ? '_self' : '_blank'}
-          rel={item.url.startsWith('mailto') ? undefined : 'noopener noreferrer'}
-        >
-          {item.label}
-        </a>
-      ))}
-    </div>
-    <p class="copyright">
-      <span data-lang="pt">{content.pt.footer.copyright}</span>
-      <span data-lang="en">{content.en.footer.copyright}</span>
-    </p>
-  </footer>
+  <SiteFooter />
 </Layout>
