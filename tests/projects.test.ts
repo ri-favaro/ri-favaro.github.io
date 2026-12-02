@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { projects } from '../src/data/projects';
 
+const publicProjectAssets = import.meta.glob('../public/projects/**/*');
+
 describe('Lista de Projetos (projects.ts)', () => {
   it('deve conter projetos cadastrados', () => {
     expect(projects.length).toBeGreaterThan(0);
@@ -63,6 +65,23 @@ describe('Lista de Projetos (projects.ts)', () => {
         expect(project.linkText).toBeDefined();
         expect(project.linkText?.pt.trim().length).toBeGreaterThan(0);
         expect(project.linkText?.en.trim().length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('se houver galeria de screenshots, todos os arquivos e textos bilíngues devem existir', () => {
+    for (const project of projects) {
+      if (project.caseStudy.gallery) {
+        expect(project.caseStudy.gallery.length).toBeGreaterThan(0);
+        for (const shot of project.caseStudy.gallery) {
+          expect(shot.src.startsWith('/')).toBe(true);
+          const publicAssetKey = `../public${shot.src}`;
+          expect(publicAssetKey in publicProjectAssets).toBe(true);
+          expect(shot.alt.pt.trim().length).toBeGreaterThan(0);
+          expect(shot.alt.en.trim().length).toBeGreaterThan(0);
+          expect(shot.caption.pt.trim().length).toBeGreaterThan(0);
+          expect(shot.caption.en.trim().length).toBeGreaterThan(0);
+        }
       }
     }
   });

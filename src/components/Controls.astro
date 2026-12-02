@@ -29,7 +29,18 @@ const { inline = false } = Astro.props;
       }
     }
 
+    function syncLocalizedAlts(lang: string) {
+      const attr = lang === 'en' ? 'data-alt-en' : 'data-alt-pt';
+      for (const img of document.querySelectorAll<HTMLImageElement>('img[data-alt-pt][data-alt-en]')) {
+        const localizedAlt = img.getAttribute(attr);
+        if (localizedAlt) {
+          img.alt = localizedAlt;
+        }
+      }
+    }
+
     updateThemeIcon();
+    syncLocalizedAlts(document.documentElement.getAttribute('lang') || 'pt');
 
     themeBtn?.addEventListener('click', () => {
       const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
@@ -44,6 +55,7 @@ const { inline = false } = Astro.props;
       const nextLang = currentLang === 'pt' ? 'en' : 'pt';
       document.documentElement.setAttribute('lang', nextLang);
       localStorage.setItem('lang', nextLang);
+      syncLocalizedAlts(nextLang);
     });
   }
 
