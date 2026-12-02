@@ -1,16 +1,20 @@
----
-interface Props {
-  inline?: boolean;
-}
-
-const { inline = false } = Astro.props;
----
-
-<div class={inline ? 'controls controls-inline' : 'controls'}>
-  <button id="theme-toggle" aria-label="Alternar tema" title="Alternar tema">
-    <span class="theme-icon" aria-hidden="true">🌙</span>
+<div class="ed-controls">
+  <button id="theme-toggle" type="button" aria-label="Alternar tema" title="Alternar tema">
+    <span class="ed-theme-label-light">
+      <span data-lang="pt">Claro</span>
+      <span data-lang="en">Light</span>
+    </span>
+    <span class="ed-theme-label-dark">
+      <span data-lang="pt">Escuro</span>
+      <span data-lang="en">Dark</span>
+    </span>
   </button>
-  <button id="lang-toggle" aria-label="Mudar idioma / Change language" title="Mudar idioma / Change language">
+  <button
+    id="lang-toggle"
+    type="button"
+    aria-label="Mudar idioma / Change language"
+    title="Mudar idioma / Change language"
+  >
     <span data-lang="pt">EN</span>
     <span data-lang="en">PT</span>
   </button>
@@ -20,12 +24,12 @@ const { inline = false } = Astro.props;
   function setupControls() {
     const themeBtn = document.getElementById('theme-toggle');
     const langBtn = document.getElementById('lang-toggle');
-    const themeIcon = themeBtn?.querySelector('.theme-icon');
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
 
-    function updateThemeIcon() {
-      const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
-      if (themeIcon) {
-        themeIcon.textContent = currentTheme === 'light' ? '☀️' : '🌙';
+    function applyTheme(nextTheme: 'light' | 'dark') {
+      document.documentElement.setAttribute('data-theme', nextTheme);
+      if (meta) {
+        meta.content = nextTheme;
       }
     }
 
@@ -39,23 +43,34 @@ const { inline = false } = Astro.props;
       }
     }
 
-    updateThemeIcon();
     syncLocalizedAlts(document.documentElement.getAttribute('lang') || 'pt');
 
     themeBtn?.addEventListener('click', () => {
       const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
-      const nextTheme = currentTheme === 'light' ? 'dark' : 'light';
-      document.documentElement.setAttribute('data-theme', nextTheme);
-      localStorage.setItem('theme', nextTheme);
-      updateThemeIcon();
+      const nextTheme: 'light' | 'dark' = currentTheme === 'light' ? 'dark' : 'light';
+      applyTheme(nextTheme);
+      try {
+        localStorage.setItem('theme', nextTheme);
+      } catch {}
     });
 
     langBtn?.addEventListener('click', () => {
       const currentLang = document.documentElement.getAttribute('lang') || 'pt';
       const nextLang = currentLang === 'pt' ? 'en' : 'pt';
       document.documentElement.setAttribute('lang', nextLang);
-      localStorage.setItem('lang', nextLang);
+      try {
+        localStorage.setItem('lang', nextLang);
+      } catch {}
       syncLocalizedAlts(nextLang);
+    });
+
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'theme' && (event.newValue === 'light' || event.newValue === 'dark')) {
+        applyTheme(event.newValue);
+      } else if (event.key === 'lang' && (event.newValue === 'pt' || event.newValue === 'en')) {
+        document.documentElement.setAttribute('lang', event.newValue);
+        syncLocalizedAlts(event.newValue);
+      }
     });
   }
 

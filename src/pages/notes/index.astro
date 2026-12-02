@@ -1,8 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
+import SiteFooter from '../../components/SiteFooter.astro';
+import SiteNav from '../../components/SiteNav.astro';
 import Layout from '../../layouts/Layout.astro';
-import Controls from '../../components/Controls.astro';
-import { content, socialLinks } from '../../data/translations';
 
 const allNotes = await getCollection('notes');
 
@@ -32,85 +32,73 @@ const notes = Array.from(grouped.values()).sort((a, b) =>
 ---
 
 <Layout
-  title="Notas Técnicas — Luiz Ricardo Favaro"
+  title="Notas Técnicas | Luiz Ricardo Favaro"
   description="Notas curtas de engenharia de software sobre IA local, RAG vetorial, integrações e arquitetura."
 >
-  <Controls />
+  <SiteNav active="notes" />
 
-  <main class="container">
-    <div class="page-top-bar">
-      <a href="/" class="back-link">
-        <span aria-hidden="true">←</span>
-        <span data-lang="pt">Voltar ao Portfólio</span>
-        <span data-lang="en">Back to Portfolio</span>
-      </a>
-      <a href="/now" class="back-link">
-        <span data-lang="pt">Página /now →</span>
-        <span data-lang="en">/now Page →</span>
-      </a>
-    </div>
+  <main>
+    <section class="ed-band ed-band-surface-1 ed-page-header">
+      <div class="ed-band-inner ed-page-header-stack">
+        <div class="ed-top-links">
+          <a href="/" class="ed-text-link">
+            <span data-lang="pt">Início</span>
+            <span data-lang="en">Home</span>
+          </a>
+          <a href="/now" class="ed-text-link">
+            <span data-lang="pt">Página /now</span>
+            <span data-lang="en">/now Page</span>
+          </a>
+        </div>
 
-    <header class="page-intro">
-      <p class="page-eyebrow">
-        <span data-lang="pt">NOTAS DE ENGENHARIA</span>
-        <span data-lang="en">ENGINEERING NOTES</span>
-      </p>
-      <h1>
-        <span data-lang="pt">Notas</span>
-        <span data-lang="en">Notes</span>
-      </h1>
-      <p class="page-lead">
-        <span data-lang="pt">Anotações técnicas diretas sobre decisões de arquitetura, IA local e sistemas em produção.</span>
-        <span data-lang="en">Concise technical notes on architecture decisions, local AI, and production systems.</span>
-      </p>
-    </header>
+        <p class="ed-kicker">
+          <span data-lang="pt">Notas de Engenharia</span>
+          <span data-lang="en">Engineering Notes</span>
+        </p>
 
-    <section class="notes-list" aria-label="Lista de notas técnicas">
-      {notes.map((item) => (
-        <article class="project-card">
-          <div class="note-meta tabular">{item.publishedAt}</div>
-          <h3>
-            <a class="note-title-link" href={`/notes/${item.slug}`}>
-              <span data-lang="pt">{item.pt?.data.title}</span>
-              <span data-lang="en">{item.en?.data.title}</span>
-            </a>
-          </h3>
-          <p>
-            <span data-lang="pt">{item.pt?.data.summary}</span>
-            <span data-lang="en">{item.en?.data.summary}</span>
-          </p>
-          <div class="tags">
-            {(item.pt?.data.tags ?? []).map((tag) => (
-              <span>{tag}</span>
-            ))}
-          </div>
-          <div class="project-actions">
-            <a class="project-link" href={`/notes/${item.slug}`}>
-              <span data-lang="pt">Ler nota</span>
-              <span data-lang="en">Read note</span>
-              <span aria-hidden="true">→</span>
-            </a>
-          </div>
-        </article>
-      ))}
+        <h1 class="ed-display-heading">
+          <span data-lang="pt">Notas</span>
+          <span data-lang="en">Notes</span>
+        </h1>
+
+        <p class="ed-page-lead">
+          <span data-lang="pt">
+            Anotações técnicas diretas sobre decisões de arquitetura, IA local e sistemas em produção.
+          </span>
+          <span data-lang="en">
+            Concise technical notes on architecture decisions, local AI, and production systems.
+          </span>
+        </p>
+      </div>
+    </section>
+
+    <section class="ed-band ed-band-surface-1 ed-section" aria-label="Lista de notas técnicas">
+      <div class="ed-band-inner ed-content-grid">
+        {notes.map((item) => (
+          <article class="ed-block">
+            <p class="ed-meta-line tabular">{item.publishedAt}</p>
+            <h2 class="ed-project-title">
+              <a href={`/notes/${item.slug}`}>
+                <span data-lang="pt">{item.pt?.data.title}</span>
+                <span data-lang="en">{item.en?.data.title}</span>
+              </a>
+            </h2>
+            <p>
+              <span data-lang="pt">{item.pt?.data.summary}</span>
+              <span data-lang="en">{item.en?.data.summary}</span>
+            </p>
+            <p class="ed-stack-line">{(item.pt?.data.tags ?? []).join(' · ')}</p>
+            <div class="ed-project-actions">
+              <a class="ed-text-link" href={`/notes/${item.slug}`}>
+                <span data-lang="pt">Ler nota</span>
+                <span data-lang="en">Read note</span>
+              </a>
+            </div>
+          </article>
+        ))}
+      </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="social-links">
-      {socialLinks.map((item) => (
-        <a
-          href={item.url}
-          target={item.url.startsWith('mailto') ? '_self' : '_blank'}
-          rel={item.url.startsWith('mailto') ? undefined : 'noopener noreferrer'}
-        >
-          {item.label}
-        </a>
-      ))}
-    </div>
-    <p class="copyright">
-      <span data-lang="pt">{content.pt.footer.copyright}</span>
-      <span data-lang="en">{content.en.footer.copyright}</span>
-    </p>
-  </footer>
+  <SiteFooter />
 </Layout>

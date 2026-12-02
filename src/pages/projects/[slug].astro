@@ -1,8 +1,9 @@
 ---
-import Layout from '../../layouts/Layout.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
 import SiteNav from '../../components/SiteNav.astro';
+import { splitEditorialTitle } from '../../data/gradients';
 import { projects } from '../../data/projects';
-import { content, socialLinks } from '../../data/translations';
+import Layout from '../../layouts/Layout.astro';
 
 export function getStaticPaths() {
   return projects.map((project, index) => ({
@@ -16,76 +17,82 @@ export function getStaticPaths() {
 }
 
 const { project, prevProject, nextProject } = Astro.props;
+const ptTitle = splitEditorialTitle(project.title.pt);
+const enTitle = splitEditorialTitle(project.title.en);
+const prevPt = prevProject ? splitEditorialTitle(prevProject.title.pt) : null;
+const prevEn = prevProject ? splitEditorialTitle(prevProject.title.en) : null;
+const nextPt = nextProject ? splitEditorialTitle(nextProject.title.pt) : null;
+const nextEn = nextProject ? splitEditorialTitle(nextProject.title.en) : null;
 ---
 
 <Layout
-  title={`${project.title.pt} — Luiz Ricardo Favaro`}
+  title={`${ptTitle.name} | Luiz Ricardo Favaro`}
   description={project.description.pt}
 >
   <SiteNav active="projects" />
 
-  <main class="container container-with-nav">
-    <div class="breadcrumb">
-      <a href="/projects" class="back-link">
-        <span aria-hidden="true">←</span>
-        <span data-lang="pt">Todos os projetos</span>
-        <span data-lang="en">All projects</span>
-      </a>
-    </div>
-
-    <article class="case-study">
-      <header class="case-study-header">
-        <div class="case-study-meta">
-          <span class="meta-pill tabular">{project.caseStudy.period}</span>
-          <span class="meta-pill">
-            <span data-lang="pt">{project.caseStudy.role.pt}</span>
-            <span data-lang="en">{project.caseStudy.role.en}</span>
-          </span>
+  <main>
+    <section class="ed-band ed-band-surface-1 ed-page-header">
+      <div class="ed-band-inner ed-page-header-stack">
+        <div class="ed-top-links">
+          <a href="/projects" class="ed-text-link">
+            <span data-lang="pt">Todos os projetos</span>
+            <span data-lang="en">All projects</span>
+          </a>
         </div>
 
-        <h1>
-          <span data-lang="pt">{project.title.pt}</span>
-          <span data-lang="en">{project.title.en}</span>
+        <p class="ed-meta-line tabular">
+          {project.caseStudy.period} ·{' '}
+          <span data-lang="pt">{project.caseStudy.role.pt}</span>
+          <span data-lang="en">{project.caseStudy.role.en}</span>
+        </p>
+
+        <h1 class="ed-display-heading">
+          <span data-lang="pt">{ptTitle.name}</span>
+          <span data-lang="en">{enTitle.name}</span>
         </h1>
 
-        <p class="case-study-summary">
+        {(ptTitle.subtitle || enTitle.subtitle) && (
+          <p class="ed-kicker">
+            {ptTitle.subtitle && <span data-lang="pt">{ptTitle.subtitle}</span>}
+            {enTitle.subtitle && <span data-lang="en">{enTitle.subtitle}</span>}
+          </p>
+        )}
+
+        <p class="ed-page-lead">
           <span data-lang="pt">{project.description.pt}</span>
           <span data-lang="en">{project.description.en}</span>
         </p>
 
-        <div class="tags">
-          {project.tags.map((tag) => (
-            <span>{tag}</span>
-          ))}
-        </div>
+        <p class="ed-stack-line">{project.tags.join(' · ')}</p>
 
         {project.link && (
-          <div class="case-study-actions">
+          <div class="ed-hero-actions">
             <a
-              class="btn-primary"
+              class="ed-cta"
               href={project.link}
               target={project.isInternal ? '_self' : '_blank'}
               rel={project.isInternal ? undefined : 'noopener noreferrer'}
             >
               <span data-lang="pt">{project.linkText?.pt || 'Acessar'}</span>
               <span data-lang="en">{project.linkText?.en || 'View'}</span>
-              <span aria-hidden="true">{project.isInternal ? '→' : '↗'}</span>
             </a>
           </div>
         )}
-      </header>
+      </div>
+    </section>
 
-      {project.caseStudy.gallery && project.caseStudy.gallery.length > 0 && (
-        <section class="case-study-section case-study-gallery-section">
-          <h2>
-            <span data-lang="pt">Interface &amp; Capturas</span>
-            <span data-lang="en">Interface &amp; Screenshots</span>
+    {project.caseStudy.gallery && project.caseStudy.gallery.length > 0 && (
+      <section class="ed-band ed-band-surface-2 ed-section">
+        <div class="ed-band-inner">
+          <h2 class="ed-sub-heading">
+            <span data-lang="pt">Interface e Capturas</span>
+            <span data-lang="en">Interface and Screenshots</span>
           </h2>
-          <div class="case-study-gallery">
+
+          <div class="ed-gallery">
             {project.caseStudy.gallery.map((shot) => (
-              <figure
-                class={shot.featured ? 'case-study-figure case-study-figure-featured' : 'case-study-figure'}
-              >
+              <figure class={shot.featured ? 'ed-figure ed-figure-featured' : 'ed-figure'}>
                 <img
                   src={shot.src}
                   alt={shot.alt.pt}
@@ -93,7 +100,8 @@ const { project, prevProject, nextProject } = Astro.props;
                   data-alt-en={shot.alt.en}
                   width="1920"
                   height="1080"
-                  loading={shot.featured ? 'eager' : 'lazy'}
+                  fetchpriority={shot.featured ? 'high' : undefined}
+                  loading={shot.featured ? undefined : 'lazy'}
                   decoding="async"
                 />
                 <figcaption>
@@ -103,99 +111,87 @@ const { project, prevProject, nextProject } = Astro.props;
               </figure>
             ))}
           </div>
-        </section>
-      )}
-
-      <section class="case-study-section">
-        <h2>
-          <span data-lang="pt">Contexto</span>
-          <span data-lang="en">Context</span>
-        </h2>
-        <p>
-          <span data-lang="pt">{project.caseStudy.context.pt}</span>
-          <span data-lang="en">{project.caseStudy.context.en}</span>
-        </p>
+        </div>
       </section>
+    )}
 
-      <section class="case-study-section">
-        <h2>
-          <span data-lang="pt">Arquitetura &amp; Decisões Técnicas</span>
-          <span data-lang="en">Architecture &amp; Technical Decisions</span>
-        </h2>
-        <ul class="case-study-list">
-          {project.caseStudy.architecture.pt.map((item, idx) => (
-            <li>
-              <span data-lang="pt">{item}</span>
-              <span data-lang="en">{project.caseStudy.architecture.en[idx]}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+    <section class="ed-band ed-band-surface-1 ed-section">
+      <div class="ed-band-inner ed-content-grid">
+        <article class="ed-block">
+          <h2>
+            <span data-lang="pt">Contexto</span>
+            <span data-lang="en">Context</span>
+          </h2>
+          <p>
+            <span data-lang="pt">{project.caseStudy.context.pt}</span>
+            <span data-lang="en">{project.caseStudy.context.en}</span>
+          </p>
+        </article>
 
-      <section class="case-study-section">
-        <h2>
-          <span data-lang="pt">Destaques &amp; Verificação</span>
-          <span data-lang="en">Highlights &amp; Verification</span>
-        </h2>
-        <ul class="case-study-list">
-          {project.caseStudy.highlights.pt.map((item, idx) => (
-            <li>
-              <span data-lang="pt">{item}</span>
-              <span data-lang="en">{project.caseStudy.highlights.en[idx]}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <article class="ed-block">
+          <h2>
+            <span data-lang="pt">Arquitetura e Decisões Técnicas</span>
+            <span data-lang="en">Architecture and Technical Decisions</span>
+          </h2>
+          <ul class="ed-list">
+            {project.caseStudy.architecture.pt.map((item, idx) => (
+              <li>
+                <span data-lang="pt">{item}</span>
+                <span data-lang="en">{project.caseStudy.architecture.en[idx]}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
 
-      {(prevProject || nextProject) && (
-        <nav class="case-study-pager" aria-label="Navegação entre projetos">
-          {prevProject ? (
-            <a href={`/projects/${prevProject.id}`} class="pager-link pager-prev">
-              <span class="pager-label">
-                <span data-lang="pt">← Anterior</span>
-                <span data-lang="en">← Previous</span>
-              </span>
-              <span class="pager-title">
-                <span data-lang="pt">{prevProject.title.pt}</span>
-                <span data-lang="en">{prevProject.title.en}</span>
-              </span>
-            </a>
-          ) : (
-            <span />
-          )}
+        <article class="ed-block">
+          <h2>
+            <span data-lang="pt">Destaques e Verificação</span>
+            <span data-lang="en">Highlights and Verification</span>
+          </h2>
+          <ul class="ed-list">
+            {project.caseStudy.highlights.pt.map((item, idx) => (
+              <li>
+                <span data-lang="pt">{item}</span>
+                <span data-lang="en">{project.caseStudy.highlights.en[idx]}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
 
-          {nextProject && (
-            <a href={`/projects/${nextProject.id}`} class="pager-link pager-next">
-              <span class="pager-label">
-                <span data-lang="pt">Próximo →</span>
-                <span data-lang="en">Next →</span>
-              </span>
-              <span class="pager-title">
-                <span data-lang="pt">{nextProject.title.pt}</span>
-                <span data-lang="en">{nextProject.title.en}</span>
-              </span>
-            </a>
-          )}
-        </nav>
-      )}
-    </article>
+        {(prevProject || nextProject) && (
+          <nav class="ed-pager" aria-label="Navegação entre projetos">
+            {prevProject ? (
+              <a href={`/projects/${prevProject.id}`} class="ed-pager-link">
+                <span class="ed-pager-label">
+                  <span data-lang="pt">Anterior</span>
+                  <span data-lang="en">Previous</span>
+                </span>
+                <span class="ed-pager-title">
+                  <span data-lang="pt">{prevPt?.name}</span>
+                  <span data-lang="en">{prevEn?.name}</span>
+                </span>
+              </a>
+            ) : (
+              <span />
+            )}
+
+            {nextProject && (
+              <a href={`/projects/${nextProject.id}`} class="ed-pager-link ed-pager-next">
+                <span class="ed-pager-label">
+                  <span data-lang="pt">Próximo</span>
+                  <span data-lang="en">Next</span>
+                </span>
+                <span class="ed-pager-title">
+                  <span data-lang="pt">{nextPt?.name}</span>
+                  <span data-lang="en">{nextEn?.name}</span>
+                </span>
+              </a>
+            )}
+          </nav>
+        )}
+      </div>
+    </section>
   </main>
 
-  <footer class="footer">
-    <div class="social-links">
-      {socialLinks.map((item) => (
-        <a
-          href={item.url}
-          target={item.url.startsWith('mailto') ? '_self' : '_blank'}
-          rel={item.url.startsWith('mailto') ? undefined : 'noopener noreferrer'}
-        >
-          {item.label}
-        </a>
-      ))}
-    </div>
-    <p class="copyright">
-      <span data-lang="pt">{content.pt.footer.copyright}</span>
-      <span data-lang="en">{content.en.footer.copyright}</span>
-    </p>
-  </footer>
+  <SiteFooter />
 </Layout>

@@ -1,142 +1,171 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import SiteNav from '../components/SiteNav.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import { content, skillsList, socialLinks } from '../data/translations';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteNav from '../components/SiteNav.astro';
 import { projects } from '../data/projects';
+import { content, skillsList, socialLinks } from '../data/translations';
+import Layout from '../layouts/Layout.astro';
+
+const projectCountLabel = String(projects.length).padStart(2, '0');
 ---
 
 <Layout>
   <SiteNav active="home" />
 
-  <main class="container container-with-nav">
-    <!-- Hero Section -->
-    <section class="hero" id="hero">
-      <div class="hero-avatar-wrapper">
-        <img
-          class="hero-photo"
-          src="/avatar.jpg"
-          alt="Foto de Luiz Ricardo Favaro"
-          width="128"
-          height="128"
-          loading="eager"
-        />
-      </div>
-      <h1>Luiz Ricardo Favaro</h1>
-      <p class="role">
-        <span data-lang="pt">{content.pt.hero.role}</span>
-        <span data-lang="en">{content.en.hero.role}</span>
-      </p>
-      <p class="bio">
-        <span data-lang="pt">{content.pt.hero.bio}</span>
-        <span data-lang="en">{content.en.hero.bio}</span>
-      </p>
-      <div class="social-links">
-        {socialLinks.map((item) => (
-          <a
-            href={item.url}
-            target={item.url.startsWith('mailto') ? '_self' : '_blank'}
-            rel={item.url.startsWith('mailto') ? undefined : 'noopener noreferrer'}
-          >
-            {item.label}
-          </a>
-        ))}
+  <main>
+    <section class="ed-band ed-band-surface-1 ed-hero" id="hero">
+      <div class="ed-band-inner ed-hero-grid">
+        <div class="ed-hero-copy">
+          <p class="ed-kicker">
+            <span data-lang="pt">{content.pt.hero.role}</span>
+            <span data-lang="en">{content.en.hero.role}</span>
+          </p>
+
+          <h1 class="ed-hero-title">Luiz Ricardo Favaro</h1>
+
+          <p class="ed-hero-bio">
+            <span data-lang="pt">{content.pt.hero.bio}</span>
+            <span data-lang="en">{content.en.hero.bio}</span>
+          </p>
+
+          <div class="ed-hero-actions">
+            <a href="#projects" class="ed-cta">
+              <span data-lang="pt">Ver projetos selecionados</span>
+              <span data-lang="en">Explore selected work</span>
+            </a>
+
+            <div class="ed-inline-links">
+              {socialLinks.map((item) => (
+                <a
+                  class="ed-text-link"
+                  href={item.url}
+                  target={item.url.startsWith('mailto') ? '_self' : '_blank'}
+                  rel={item.url.startsWith('mailto') ? undefined : 'noopener noreferrer'}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div class="ed-hero-visual">
+          <canvas
+            class="ed-gradient-canvas"
+            data-textured-gradient
+            data-start="0"
+            data-end="1"
+            aria-hidden="true"
+          ></canvas>
+
+          <div class="ed-portrait-frame">
+            <img
+              class="ed-portrait-img"
+              src="/avatar.jpg"
+              alt="Retrato de Luiz Ricardo Favaro"
+              data-alt-pt="Retrato de Luiz Ricardo Favaro"
+              data-alt-en="Portrait of Luiz Ricardo Favaro"
+              width="168"
+              height="210"
+              fetchpriority="high"
+            />
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- About Section -->
-    <section class="about" id="about">
-      <h2>
-        <span data-lang="pt">{content.pt.about.heading}</span>
-        <span data-lang="en">{content.en.about.heading}</span>
-      </h2>
-      <ul class="about-list">
-        {content.pt.about.items.map((item, index) => (
-          <li>
-            <span data-lang="pt">{item}</span>
-            <span data-lang="en">{content.en.about.items[index]}</span>
-          </li>
-        ))}
-      </ul>
+    <section class="ed-band ed-band-surface-2 ed-section" id="about">
+      <div class="ed-band-inner">
+        <div class="ed-about-grid">
+          <h2 class="ed-display-heading">
+            <span data-lang="pt">{content.pt.about.heading}</span>
+            <span data-lang="en">{content.en.about.heading}</span>
+          </h2>
 
-      <h3 class="skills-heading">
-        <span data-lang="pt">{content.pt.about.skillsHeading}</span>
-        <span data-lang="en">{content.en.about.skillsHeading}</span>
-      </h3>
-      <div class="skills-tags">
-        {skillsList.map((skill) => (
-          <span>{skill}</span>
-        ))}
-      </div>
-
-      <!-- Agent Skills Showcase Banner -->
-      <aside class="agent-skills-banner" aria-label="Playbook de Engenharia com Agentes">
-        <div class="agent-skills-badge">
-          <span class="badge-dot" aria-hidden="true"></span>
-          <span data-lang="pt">NOVO • WORKFLOWS COM AGENTES</span>
-          <span data-lang="en">NEW • AGENT WORKFLOWS</span>
+          <div class="ed-about-body">
+            {content.pt.about.items.map((item, index) => (
+              <p>
+                <span data-lang="pt">{item}</span>
+                <span data-lang="en">{content.en.about.items[index]}</span>
+              </p>
+            ))}
+          </div>
         </div>
-        <div class="agent-skills-content">
-          <h4>
-            <span data-lang="pt">Como Utilizo Agentes de Código no Dia a Dia</span>
-            <span data-lang="en">How I Build with AI Code Agents</span>
-          </h4>
-          <p>
-            <span data-lang="pt">Playbook prático baseado no ecossistema pstack de <strong>Lauren Tan (@poteto)</strong>: 34 skills operacionais, 24 princípios de engenharia, grafo interativo e testes reais.</span>
-            <span data-lang="en">Practical playbook based on <strong>Lauren Tan's (@poteto)</strong> pstack ecosystem: 34 operational skills, 24 engineering principles, interactive graph, and real tests.</span>
+
+        <div class="ed-craft-grid">
+          <div>
+            <h3 class="ed-sub-heading">
+              <span data-lang="pt">{content.pt.about.skillsHeading}</span>
+              <span data-lang="en">{content.en.about.skillsHeading}</span>
+            </h3>
+            <ul class="ed-skills-list">
+              {skillsList.map((skill) => (
+                <li>{skill}</li>
+              ))}
+            </ul>
+          </div>
+
+          <aside class="ed-playbook-block" aria-label="Playbook de Engenharia com Agentes">
+            <p class="ed-kicker">
+              <span data-lang="pt">Workflows com Agentes</span>
+              <span data-lang="en">Agent Workflows</span>
+            </p>
+            <h3>
+              <span data-lang="pt">Como Utilizo Agentes de Código no Dia a Dia</span>
+              <span data-lang="en">How I Build with AI Code Agents</span>
+            </h3>
+            <p>
+              <span data-lang="pt">
+                Playbook prático baseado no ecossistema pstack de <strong>Lauren Tan (@poteto)</strong>: 34 skills operacionais, 24 princípios de engenharia, grafo interativo e testes reais.
+              </span>
+              <span data-lang="en">
+                Practical playbook based on <strong>Lauren Tan's (@poteto)</strong> pstack ecosystem: 34 operational skills, 24 engineering principles, interactive graph, and real tests.
+              </span>
+            </p>
+            <a href="/skills" class="ed-cta">
+              <span data-lang="pt">Explorar Playbook e Skills</span>
+              <span data-lang="en">Explore Playbook and Skills</span>
+            </a>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="ed-band ed-band-surface-1 ed-section" id="projects">
+      <div class="ed-band-inner">
+        <div class="ed-projects-head">
+          <h2 class="ed-display-heading">
+            <span data-lang="pt">{content.pt.projects.heading}</span>
+            <span data-lang="en">{content.en.projects.heading}</span>
+          </h2>
+          <p class="ed-projects-intro">
+            <span data-lang="pt">
+              {projectCountLabel} projetos em engenharia de software, IA local, sistemas embarcados e ferramentas desktop.
+            </span>
+            <span data-lang="en">
+              {projectCountLabel} selected projects across software engineering, local AI, embedded systems, and desktop tooling.
+            </span>
           </p>
         </div>
-        <a href="/skills" class="agent-skills-link">
-          <span data-lang="pt">Explorar Playbook &amp; Skills &rarr;</span>
-          <span data-lang="en">Explore Playbook &amp; Skills &rarr;</span>
-        </a>
-      </aside>
-    </section>
 
-    <!-- Projects Section -->
-    <section class="projects" id="projects">
-      <h2>
-        <span data-lang="pt">{content.pt.projects.heading}</span>
-        <span data-lang="en">{content.en.projects.heading}</span>
-      </h2>
-
-      {projects.map((project) => (
-        <ProjectCard project={project} />
-      ))}
+        <div class="ed-projects-grid">
+          {projects.map((project, index) => (
+            <ProjectCard project={project} index={index} />
+          ))}
+        </div>
+      </div>
     </section>
   </main>
 
-  <!-- Footer -->
-  <footer class="footer">
-    <p class="footer-heading">
-      <span data-lang="pt">{content.pt.footer.heading}</span>
-      <span data-lang="en">{content.en.footer.heading}</span>
-    </p>
-    <div class="social-links">
-      {socialLinks.map((item) => (
-        <a
-          href={item.url}
-          target={item.url.startsWith('mailto') ? '_self' : '_blank'}
-          rel={item.url.startsWith('mailto') ? undefined : 'noopener noreferrer'}
-        >
-          {item.label}
-        </a>
-      ))}
-    </div>
-    <nav class="footer-pages" aria-label="Páginas do portfólio">
-      <a href="/now">
-        <span data-lang="pt">Agora (/now)</span>
-        <span data-lang="en">Now (/now)</span>
-      </a>
-      <a href="/notes">
-        <span data-lang="pt">Notas (/notes)</span>
-        <span data-lang="en">Notes (/notes)</span>
-      </a>
-      <a href="/skills">Skills</a>
-    </nav>
-    <p class="copyright">
-      <span data-lang="pt">{content.pt.footer.copyright}</span>
-      <span data-lang="en">{content.en.footer.copyright}</span>
-    </p>
-  </footer>
+  <SiteFooter showStatement />
+
+  <script>
+    import { initGradientRenderer } from '../scripts/texturedGradients';
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initGradientRenderer);
+    } else {
+      initGradientRenderer();
+    }
+  </script>
 </Layout>

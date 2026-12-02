@@ -16,7 +16,7 @@ export interface NowItem {
 
 export const nowMeta = {
   updatedAt: '2026-11',
-  location: 'Guarujá, SP — Brasil',
+  location: 'Guarujá, SP, Brasil',
   intro: {
     pt: 'Um resumo direto do que estou construindo, integrando e estudando neste momento.',
     en: 'A concise snapshot of what I am building, integrating, and studying right now.',
@@ -61,8 +61,8 @@ export const nowItems: NowItem[] = [
       en: 'SIDE PROJECT',
     },
     title: {
-      pt: 'Benito — Engenharia Cognitiva & RAG Local',
-      en: 'Benito — Cognitive Engineering & Local RAG',
+      pt: 'Benito: Engenharia Cognitiva & RAG Local',
+      en: 'Benito: Cognitive Engineering & Local RAG',
     },
     description: {
       pt: 'Evoluindo o assistente pessoal autônomo em Node.js e TypeScript com raciocínio desacoplado (Decoupled Reasoning), pipeline de RAG vetorial local em LanceDB (~270MB RAM) e sandbox estrito de filesystem (path-guard).',

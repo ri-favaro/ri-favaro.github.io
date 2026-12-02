@@ -1,55 +1,59 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import SiteNav from '../../components/SiteNav.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import SiteNav from '../../components/SiteNav.astro';
 import { projects } from '../../data/projects';
-import { content, socialLinks } from '../../data/translations';
+import Layout from '../../layouts/Layout.astro';
 ---
 
 <Layout
-  title="Projetos & Arquitetura — Luiz Ricardo Favaro"
+  title="Projetos e Arquitetura | Luiz Ricardo Favaro"
   description="Estudos de caso e arquitetura técnica dos projetos de engenharia de software, IA local e IoT de Luiz Ricardo Favaro."
 >
   <SiteNav active="projects" />
 
-  <main class="container container-with-nav">
-    <header class="page-intro">
-      <p class="page-eyebrow">
-        <span data-lang="pt">ENGENHARIA &amp; ESTUDOS DE CASO</span>
-        <span data-lang="en">ENGINEERING &amp; CASE STUDIES</span>
-      </p>
-      <h1>
-        <span data-lang="pt">Projetos</span>
-        <span data-lang="en">Projects</span>
-      </h1>
-      <p class="page-lead">
-        <span data-lang="pt">Detalhamento técnico, decisões de arquitetura e resultados práticos dos projetos publicados.</span>
-        <span data-lang="en">Technical breakdown, architecture decisions, and practical outcomes across published projects.</span>
-      </p>
-    </header>
+  <main>
+    <section class="ed-band ed-band-surface-1 ed-page-header">
+      <div class="ed-band-inner ed-page-header-stack">
+        <p class="ed-kicker">
+          <span data-lang="pt">Engenharia e Estudos de Caso</span>
+          <span data-lang="en">Engineering and Case Studies</span>
+        </p>
+        <h1 class="ed-display-heading">
+          <span data-lang="pt">Projetos</span>
+          <span data-lang="en">Projects</span>
+        </h1>
+        <p class="ed-page-lead">
+          <span data-lang="pt">
+            Detalhamento técnico, decisões de arquitetura e resultados práticos dos projetos publicados.
+          </span>
+          <span data-lang="en">
+            Technical breakdown, architecture decisions, and practical outcomes across published projects.
+          </span>
+        </p>
+      </div>
+    </section>
 
-    <section class="projects" aria-label="Lista de projetos">
-      {projects.map((project) => (
-        <ProjectCard project={project} />
-      ))}
+    <section class="ed-band ed-band-surface-1 ed-section" aria-label="Lista de projetos">
+      <div class="ed-band-inner">
+        <div class="ed-projects-grid">
+          {projects.map((project, index) => (
+            <ProjectCard project={project} index={index} />
+          ))}
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="social-links">
-      {socialLinks.map((item) => (
-        <a
-          href={item.url}
-          target={item.url.startsWith('mailto') ? '_self' : '_blank'}
-          rel={item.url.startsWith('mailto') ? undefined : 'noopener noreferrer'}
-        >
-          {item.label}
-        </a>
-      ))}
-    </div>
-    <p class="copyright">
-      <span data-lang="pt">{content.pt.footer.copyright}</span>
-      <span data-lang="en">{content.en.footer.copyright}</span>
-    </p>
-  </footer>
+  <SiteFooter />
+
+  <script>
+    import { initGradientRenderer } from '../../scripts/texturedGradients';
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initGradientRenderer);
+    } else {
+      initGradientRenderer();
+    }
+  </script>
 </Layout>

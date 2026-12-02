@@ -1,5 +1,5 @@
 ---
-import '../styles/global.css';
+import '../styles/antislop.css';
 
 interface Props {
   title?: string;
@@ -7,46 +7,63 @@ interface Props {
 }
 
 const {
-  title = 'Luiz Ricardo Favaro — Desenvolvedor de Software',
+  title = 'Luiz Ricardo Favaro | Desenvolvedor de Software',
   description = 'Portfólio de Luiz Ricardo Favaro, desenvolvedor de software focado em integrações, IA e sistemas embarcados.',
 } = Astro.props;
+
+const cleanTitle = title.replaceAll('\u2014', '|');
 ---
 
 <!doctype html>
-<html lang="pt">
+<html lang="pt" class="is-editorial">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title}</title>
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      (function () {
+        const root = document.documentElement;
+        const meta = document.querySelector('meta[name="color-scheme"]');
+
+        let savedTheme = null;
+        let savedLang = null;
+        try {
+          savedTheme = localStorage.getItem('theme');
+          savedLang = localStorage.getItem('lang');
+        } catch {}
+
+        const resolvedTheme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : 'dark';
+        root.setAttribute('data-theme', resolvedTheme);
+        if (meta) {
+          meta.setAttribute('content', resolvedTheme);
+        }
+
+        const browserLang = navigator.language && navigator.language.startsWith('en') ? 'en' : 'pt';
+        root.setAttribute('lang', savedLang || browserLang);
+      })();
+    </script>
+
+    <title>{cleanTitle}</title>
     <meta name="description" content={description} />
-    
-    <!-- Open Graph / Meta -->
+
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://ri-favaro.github.io/" />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={cleanTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content="https://ri-favaro.github.io/avatar.jpg" />
 
-    <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:title" content={title} />
+    <meta property="twitter:title" content={cleanTitle} />
     <meta property="twitter:description" content={description} />
 
     <link rel="icon" type="image/jpeg" href="/avatar.jpg" />
 
-    <!-- Theme & Lang Init script (avoids FOUC) -->
-    <script is:inline>
-      (function () {
-        const savedTheme = localStorage.getItem('theme');
-        const theme = savedTheme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-        document.documentElement.setAttribute('data-theme', theme);
-
-        const savedLang = localStorage.getItem('lang');
-        const browserLang = navigator.language && navigator.language.startsWith('en') ? 'en' : 'pt';
-        const lang = savedLang || browserLang;
-        document.documentElement.setAttribute('lang', lang);
-      })();
-    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <slot />
