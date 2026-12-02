@@ -1,5 +1,5 @@
-export type GradientId = 'kelp-forest' | 'moss-light' | 'aurora-field';
-export type GradientEffect = 'fluted-glass' | 'engraving' | 'led-matrix';
+export type GradientId = 'aurora-field' | 'moss-light' | 'kelp-forest';
+export type GradientEffect = 'led-matrix' | 'engraving' | 'fluted-glass';
 export type ColorPolarity = 'dark' | 'light';
 
 export interface GradientStop {
@@ -21,9 +21,28 @@ export interface GradientPreset {
   stops: readonly GradientStop[];
 }
 
-export const DEFAULT_GRADIENT: GradientId = 'kelp-forest';
+export const DEFAULT_GRADIENT: GradientId = 'aurora-field';
+export const GRADIENT_STORAGE_KEY = 'portfolio-gradient-v2';
 
 export const GRADIENT_PRESETS: readonly GradientPreset[] = [
+  {
+    id: 'aurora-field',
+    index: '08/20',
+    name: 'Aurora field',
+    effect: 'led-matrix',
+    effectLabel: 'LED matrix',
+    specLabel: 'pitch 13 px',
+    param: 13,
+    naturalPolarity: 'dark',
+    fontName: 'Peugeot New',
+    stops: [
+      { pos: 0.0, hex: '#8AAEDB', rgb: [138, 174, 219] },
+      { pos: 0.25, hex: '#9BC79F', rgb: [155, 199, 159] },
+      { pos: 0.5, hex: '#487F48', rgb: [72, 127, 72] },
+      { pos: 0.75, hex: '#0F271A', rgb: [15, 39, 26] },
+      { pos: 1.0, hex: '#050807', rgb: [5, 8, 7] },
+    ],
+  },
   {
     id: 'moss-light',
     index: '06/20',
@@ -40,24 +59,6 @@ export const GRADIENT_PRESETS: readonly GradientPreset[] = [
       { pos: 0.5, hex: '#5D765D', rgb: [93, 118, 93] },
       { pos: 0.75, hex: '#223225', rgb: [34, 50, 37] },
       { pos: 1.0, hex: '#090D0A', rgb: [9, 13, 10] },
-    ],
-  },
-  {
-    id: 'aurora-field',
-    index: '08/20',
-    name: 'Aurora field',
-    effect: 'led-matrix',
-    effectLabel: 'LED matrix',
-    specLabel: 'pitch 13 px',
-    param: 13,
-    naturalPolarity: 'dark',
-    fontName: 'DM Sans',
-    stops: [
-      { pos: 0.0, hex: '#8AAEDB', rgb: [138, 174, 219] },
-      { pos: 0.25, hex: '#9BC79F', rgb: [155, 199, 159] },
-      { pos: 0.5, hex: '#487F48', rgb: [72, 127, 72] },
-      { pos: 0.75, hex: '#0F271A', rgb: [15, 39, 26] },
-      { pos: 1.0, hex: '#050807', rgb: [5, 8, 7] },
     ],
   },
   {
@@ -81,11 +82,11 @@ export const GRADIENT_PRESETS: readonly GradientPreset[] = [
 ] as const;
 
 export function isGradientId(value: string | null | undefined): value is GradientId {
-  return value === 'moss-light' || value === 'aurora-field' || value === 'kelp-forest';
+  return value === 'aurora-field' || value === 'moss-light' || value === 'kelp-forest';
 }
 
 export function getGradientPreset(id: GradientId): GradientPreset {
-  return GRADIENT_PRESETS.find((preset) => preset.id === id) ?? GRADIENT_PRESETS[2];
+  return GRADIENT_PRESETS.find((preset) => preset.id === id) ?? GRADIENT_PRESETS[0];
 }
 
 export function sampleGradient(

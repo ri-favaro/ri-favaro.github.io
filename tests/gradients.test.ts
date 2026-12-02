@@ -13,10 +13,12 @@ const BANNED_FONTS = ['inter', 'instrument serif', 'geist', 'monospace'];
 describe('Sistema de Gradientes Anti-Slop (gradients.ts)', () => {
   it('define exatamente os 3 gradientes solicitados com 5 stops ordenados cada', () => {
     expect(GRADIENT_PRESETS.map((preset) => preset.id)).toEqual([
-      'moss-light',
       'aurora-field',
+      'moss-light',
       'kelp-forest',
     ]);
+    expect(DEFAULT_GRADIENT).toBe('aurora-field');
+    expect(getGradientPreset('aurora-field').fontName).toBe('Peugeot New');
 
     for (const preset of GRADIENT_PRESETS) {
       expect(preset.stops).toHaveLength(5);

@@ -76,7 +76,12 @@ const navItems = [
 
 {editorial && (
   <script>
-    import { DEFAULT_GRADIENT, getGradientPreset, isGradientId } from '../data/gradients';
+    import {
+      DEFAULT_GRADIENT,
+      GRADIENT_STORAGE_KEY,
+      getGradientPreset,
+      isGradientId,
+    } from '../data/gradients';
 
     function setupGradientSwitcher() {
       const buttons = document.querySelectorAll<HTMLButtonElement>('[data-gradient-choice]');
@@ -120,7 +125,7 @@ const navItems = [
           }
 
           try {
-            localStorage.setItem('portfolio-gradient', choice);
+            localStorage.setItem(GRADIENT_STORAGE_KEY, choice);
             localStorage.removeItem('theme');
           } catch {}
 
@@ -130,7 +135,7 @@ const navItems = [
       }
 
       window.addEventListener('storage', (event) => {
-        if (event.key === 'portfolio-gradient' && isGradientId(event.newValue)) {
+        if (event.key === GRADIENT_STORAGE_KEY && isGradientId(event.newValue)) {
           const preset = getGradientPreset(event.newValue);
           document.documentElement.setAttribute('data-gradient', event.newValue);
           if (!localStorage.getItem('theme')) {
