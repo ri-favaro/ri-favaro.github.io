@@ -294,17 +294,25 @@ const totalPrinciples = skillsListRaw.filter((s) => s.kind === 'principle').leng
             </button>
           </nav>
 
-          <div class="ed-search-box">
-            <input
-              type="text"
-              id="search-input"
-              placeholder="Buscar skill, /comando ou conceito..."
-              aria-label="Buscar skills e princípios"
-            />
-            <button type="button" class="ed-search-clear" id="search-clear" aria-label="Limpar busca">
-              ×
-            </button>
+          <div class="ed-search-wrap">
+            <div class="ed-search-box">
+              <input
+                type="text"
+                id="search-input"
+                placeholder="Buscar skill, /comando ou conceito..."
+                aria-label="Buscar skills e princípios"
+              />
+              <button type="button" class="ed-search-clear" id="search-clear" aria-label="Limpar busca">
+                ×
+              </button>
+            </div>
+            <p class="ed-search-feedback tabular" id="search-feedback" aria-live="polite"></p>
           </div>
+        </div>
+
+        <div class="empty-state ed-search-empty hidden" id="search-empty-state" role="status">
+          <span data-lang="pt">Nenhuma skill ou princípio encontrado para esta busca.</span>
+          <span data-lang="en">No skills or principles found matching your search.</span>
         </div>
 
         <div class="view-panel" id="panel-graph" data-view="graph">

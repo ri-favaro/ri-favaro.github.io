@@ -7,6 +7,12 @@ import {
   skillsListRaw,
   workflowsList,
 } from '../src/data/skillsData';
+import {
+  computePanelVisibility,
+  filterAndRankSkills,
+  formatSearchSummary,
+  getSearchScore,
+} from '../src/scripts/skillsSearch';
 
 describe('Skills Explorer Data (skillsData.ts)', () => {
   it('deve conter a atribuição indispensável à autora original Lauren Tan (@poteto)', () => {
@@ -75,5 +81,161 @@ describe('Skills Explorer Data (skillsData.ts)', () => {
       expect(nodeIds.has(edge.to)).toBe(true);
       expect(edge.label.trim().length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('Skills Explorer Search (skillsSearch.ts)', () => {
+  it('deve posicionar o card exato "architect" em 1º lugar ao buscar "architect" ou "/architect"', () => {
+    const ranked = filterAndRankSkills(skillsListRaw, {
+      kind: 'skill',
+      categoryFilter: 'Todas',
+      query: 'architect',
+      lang: 'pt',
+    });
+
+    expect(ranked.length).toBeGreaterThan(1);
+    expect(ranked[0]?.id).toBe('architect');
+
+    const rankedWithSlash = filterAndRankSkills(skillsListRaw, {
+      kind: 'skill',
+      categoryFilter: 'Todas',
+      query: '/architect',
+      lang: 'en',
+    });
+
+    expect(rankedWithSlash[0]?.id).toBe('architect');
+  });
+
+  it('deve ordenar por relevância: match exato > prefixo > resumo/exemplo > relações', () => {
+    const items = [
+      {
+        id: 'rel-only',
+        kind: 'skill' as const,
+        category: 'Core',
+        command: '/rel-only',
+        summary: { pt: 'Sem termo', en: 'No term' },
+        example: '/rel-only',
+        relations: { uses: ['audit'] },
+      },
+      {
+        id: 'summary-hit',
+        kind: 'skill' as const,
+        category: 'Core',
+        command: '/summary-hit',
+        summary: { pt: 'Faz audit completo', en: 'Runs full audit' },
+        example: '/summary-hit',
+      },
+      {
+        id: 'audit-deep',
+        kind: 'skill' as const,
+        category: 'Core',
+        command: '/audit-deep',
+        summary: { pt: 'Outra coisa', en: 'Other' },
+        example: '/audit-deep',
+      },
+      {
+        id: 'audit',
+        kind: 'skill' as const,
+        category: 'Core',
+        command: '/audit',
+        summary: { pt: 'Outra coisa', en: 'Other' },
+        example: '/audit',
+      },
+    ];
+
+    expect(getSearchScore(items[3], 'audit', 'pt')).toBeGreaterThan(
+      getSearchScore(items[2], 'audit', 'pt'),
+    );
+    expect(getSearchScore(items[2], 'audit', 'pt')).toBeGreaterThan(
+      getSearchScore(items[1], 'audit', 'pt'),
+    );
+    expect(getSearchScore(items[1], 'audit', 'pt')).toBeGreaterThan(
+      getSearchScore(items[0], 'audit', 'pt'),
+    );
+
+    const ranked = filterAndRankSkills(items, {
+      kind: 'skill',
+      categoryFilter: 'Todas',
+      query: 'audit',
+      lang: 'pt',
+    });
+
+    expect(ranked.map((i) => i.id)).toEqual(['audit', 'audit-deep', 'summary-hit', 'rel-only']);
+  });
+
+  it('deve formatar o contador de busca corretamente em PT e EN (singular e plural)', () => {
+    expect(formatSearchSummary(8, 1, 'pt')).toBe('8 skills · 1 princípio');
+    expect(formatSearchSummary(1, 2, 'pt')).toBe('1 skill · 2 princípios');
+    expect(formatSearchSummary(0, 0, 'pt')).toBe('0 skills · 0 princípios');
+
+    expect(formatSearchSummary(8, 1, 'en')).toBe('8 skills · 1 principle');
+    expect(formatSearchSummary(1, 2, 'en')).toBe('1 skill · 2 principles');
+    expect(formatSearchSummary(0, 0, 'en')).toBe('0 skills · 0 principles');
+  });
+
+  it('deve ocultar grafo/workflows e painéis vazios durante busca e restaurar ao limpar', () => {
+    expect(
+      computePanelVisibility({
+        activeTab: 'graph',
+        searchScope: 'all',
+        hasSearch: true,
+        skillsCount: 8,
+        principlesCount: 0,
+      }),
+    ).toEqual({
+      graph: false,
+      workflows: false,
+      skills: true,
+      principles: false,
+      emptyState: false,
+    });
+
+    expect(
+      computePanelVisibility({
+        activeTab: 'all',
+        searchScope: 'all',
+        hasSearch: true,
+        skillsCount: 0,
+        principlesCount: 0,
+      }),
+    ).toEqual({
+      graph: false,
+      workflows: false,
+      skills: false,
+      principles: false,
+      emptyState: true,
+    });
+
+    expect(
+      computePanelVisibility({
+        activeTab: 'skills',
+        searchScope: 'skills',
+        hasSearch: true,
+        skillsCount: 0,
+        principlesCount: 2,
+      }),
+    ).toEqual({
+      graph: false,
+      workflows: false,
+      skills: true,
+      principles: false,
+      emptyState: false,
+    });
+
+    expect(
+      computePanelVisibility({
+        activeTab: 'graph',
+        searchScope: 'all',
+        hasSearch: false,
+        skillsCount: 34,
+        principlesCount: 24,
+      }),
+    ).toEqual({
+      graph: true,
+      workflows: false,
+      skills: false,
+      principles: false,
+      emptyState: false,
+    });
   });
 });

@@ -1,3 +1,5 @@
+import { computePanelVisibility, filterAndRankSkills, formatSearchSummary } from './skillsSearch';
+
 function initSkillsExplorer() {
   const data = window.__SKILLS_DATA__;
   if (!data) return;
@@ -6,7 +8,10 @@ function initSkillsExplorer() {
   const skillById = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
 
   let activeTab = 'all';
+  let searchScope = 'all';
   let searchQuery = '';
+  let lastSkillsCount = 0;
+  let lastPrinciplesCount = 0;
   let skillCatFilter = 'Todas';
   let principleCatFilter = 'Todas';
   let graphClusterFilter = 'Todos';
@@ -25,29 +30,64 @@ function initSkillsExplorer() {
       .replace(/"/g, '&quot;');
   }
 
+  function syncPanelVisibility() {
+    const hasSearch = searchQuery.length > 0;
+    const visibility = computePanelVisibility({
+      activeTab,
+      searchScope,
+      hasSearch,
+      skillsCount: lastSkillsCount,
+      principlesCount: lastPrinciplesCount,
+    });
+
+    const panelMap = {
+      graph: document.getElementById('panel-graph'),
+      workflows: document.getElementById('panel-workflows'),
+      skills: document.getElementById('panel-skills'),
+      principles: document.getElementById('panel-principles'),
+    };
+
+    Object.entries(panelMap).forEach(([key, panel]) => {
+      if (panel) {
+        panel.classList.toggle('hidden', !visibility[key]);
+      }
+    });
+
+    const searchEmptyState = document.getElementById('search-empty-state');
+    if (searchEmptyState) {
+      searchEmptyState.classList.toggle('hidden', !visibility.emptyState);
+    }
+  }
+
+  function updateSearchFeedback() {
+    const feedbackEl = document.getElementById('search-feedback');
+    if (!feedbackEl) return;
+    const hasSearch = searchQuery.length > 0;
+    feedbackEl.classList.toggle('visible', hasSearch);
+    feedbackEl.textContent = hasSearch
+      ? formatSearchSummary(lastSkillsCount, lastPrinciplesCount, getCurrentLang())
+      : '';
+  }
+
   function setActiveTab(tab) {
     activeTab = tab;
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.tab === tab);
     });
-
-    document.querySelectorAll('.view-panel').forEach((panel) => {
-      const show = tab === 'all' || panel.dataset.view === tab;
-      panel.classList.toggle('hidden', !show);
-    });
+    syncPanelVisibility();
   }
 
-  function matchesSearch(skill) {
-    if (!searchQuery) return true;
-    const q = searchQuery.toLowerCase();
-    const lang = getCurrentLang();
-    const sum = skill.summary[lang] || skill.summary.pt;
-    const relText = Object.values(skill.relations || {})
-      .flat()
-      .join(' ');
-    const hay =
-      `${skill.id} ${skill.command} ${skill.category} ${sum} ${skill.example} ${relText}`.toLowerCase();
-    return hay.includes(q);
+  function clearSearch({ focusInput = false } = {}) {
+    searchQuery = '';
+    searchScope = 'all';
+    const searchInputEl = document.getElementById('search-input');
+    const searchClearEl = document.getElementById('search-clear');
+    if (searchInputEl) {
+      searchInputEl.value = '';
+      if (focusInput) searchInputEl.focus();
+    }
+    if (searchClearEl) searchClearEl.classList.remove('visible');
+    renderCards();
   }
 
   function buildCardHtml(s) {
@@ -114,18 +154,21 @@ function initSkillsExplorer() {
 
   function renderCards() {
     const lang = getCurrentLang();
-    const skillsFiltered = SKILLS.filter(
-      (s) =>
-        s.kind === 'skill' &&
-        (skillCatFilter === 'Todas' || s.category === skillCatFilter) &&
-        matchesSearch(s),
-    );
-    const principlesFiltered = SKILLS.filter(
-      (s) =>
-        s.kind === 'principle' &&
-        (principleCatFilter === 'Todas' || s.category === principleCatFilter) &&
-        matchesSearch(s),
-    );
+    const skillsFiltered = filterAndRankSkills(SKILLS, {
+      kind: 'skill',
+      categoryFilter: skillCatFilter,
+      query: searchQuery,
+      lang,
+    });
+    const principlesFiltered = filterAndRankSkills(SKILLS, {
+      kind: 'principle',
+      categoryFilter: principleCatFilter,
+      query: searchQuery,
+      lang,
+    });
+
+    lastSkillsCount = skillsFiltered.length;
+    lastPrinciplesCount = principlesFiltered.length;
 
     const skillsCountLabel = document.getElementById('skills-count-label');
     const principlesCountLabel = document.getElementById('principles-count-label');
@@ -162,6 +205,9 @@ function initSkillsExplorer() {
         ? principlesFiltered.map(buildCardHtml).join('')
         : `<div class="empty-state">${emptyText}</div>`;
     }
+
+    updateSearchFeedback();
+    syncPanelVisibility();
   }
 
   function renderWorkflows() {
@@ -378,6 +424,7 @@ function initSkillsExplorer() {
     }
     if (searchQuery) {
       searchQuery = '';
+      searchScope = 'all';
       const searchInput = document.getElementById('search-input');
       const searchClear = document.getElementById('search-clear');
       if (searchInput) searchInput.value = '';
@@ -418,7 +465,21 @@ function initSkillsExplorer() {
 
     const tabBtn = e.target.closest('.tab-btn');
     if (tabBtn?.dataset.tab) {
-      setActiveTab(tabBtn.dataset.tab);
+      const nextTab = tabBtn.dataset.tab;
+      if (searchQuery.length > 0) {
+        if (nextTab === 'skills' || nextTab === 'principles' || nextTab === 'all') {
+          searchScope = nextTab;
+          setActiveTab(nextTab);
+        } else {
+          activeTab = nextTab;
+          document.querySelectorAll('.tab-btn').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.tab === nextTab);
+          });
+          clearSearch();
+        }
+      } else {
+        setActiveTab(nextTab);
+      }
       return;
     }
 
@@ -521,21 +582,21 @@ function initSkillsExplorer() {
 
   if (searchInput) {
     searchInput.addEventListener('input', () => {
+      const wasSearching = searchQuery.length > 0;
       searchQuery = searchInput.value.trim();
       if (searchClear) searchClear.classList.toggle('visible', searchQuery.length > 0);
+      if (!wasSearching && searchQuery.length > 0) {
+        searchScope = 'all';
+      } else if (wasSearching && searchQuery.length === 0) {
+        searchScope = 'all';
+      }
       renderCards();
     });
   }
 
   if (searchClear) {
     searchClear.addEventListener('click', () => {
-      searchQuery = '';
-      if (searchInput) {
-        searchInput.value = '';
-        searchInput.focus();
-      }
-      searchClear.classList.remove('visible');
-      renderCards();
+      clearSearch({ focusInput: true });
     });
   }
 
@@ -545,7 +606,12 @@ function initSkillsExplorer() {
       searchInput?.focus();
     }
     if (e.key === 'Escape' && document.activeElement === searchInput) {
-      searchInput.blur();
+      if (searchQuery.length > 0) {
+        e.preventDefault();
+        clearSearch({ focusInput: true });
+      } else {
+        searchInput.blur();
+      }
     }
   });
 
