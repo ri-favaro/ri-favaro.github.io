@@ -1039,15 +1039,46 @@ html.is-editorial[data-theme="light"] .ed-theme-label-light {
   font-weight: 700;
 }
 
+.ed-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  flex: 1;
+  justify-content: flex-end;
+  min-width: 260px;
+}
+
 .ed-search-box {
   display: flex;
   align-items: center;
   gap: 8px;
   background: var(--ed-surface-2);
   padding: 4px 10px;
-  min-width: 260px;
+  min-width: 240px;
   flex: 1;
   max-width: 360px;
+}
+
+.ed-search-feedback {
+  display: none;
+  margin: 0;
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--ed-ink-muted);
+  white-space: nowrap;
+}
+
+.ed-search-feedback.visible {
+  display: inline-block;
+}
+
+.ed-search-empty {
+  margin-bottom: 44px;
+}
+
+.ed-search-empty.hidden {
+  display: none;
 }
 
 .ed-search-box input {
