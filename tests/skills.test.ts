@@ -2,8 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   authorAttribution,
   dailyPractices,
+  ecosystemComparisonRows,
   graphEdges,
   graphNodes,
+  hybridWorkflowSteps,
+  pocockAttribution,
+  skillPairComparisons,
   skillsListRaw,
   workflowsList,
 } from '../src/data/skillsData';
@@ -80,6 +84,50 @@ describe('Skills Explorer Data (skillsData.ts)', () => {
       expect(nodeIds.has(edge.from)).toBe(true);
       expect(nodeIds.has(edge.to)).toBe(true);
       expect(edge.label.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it('deve conter a atribuição a Matt Pocock e os dados bilíngues do comparativo', () => {
+    expect(pocockAttribution.name).toBe('Matt Pocock');
+    expect(pocockAttribution.github).toBe('https://github.com/mattpocock/skills');
+    expect(pocockAttribution.website).toBe('https://www.aihero.dev/skills');
+
+    expect(ecosystemComparisonRows.length).toBeGreaterThanOrEqual(5);
+    for (const row of ecosystemComparisonRows) {
+      expect(row.dimension.pt.trim().length).toBeGreaterThan(0);
+      expect(row.dimension.en.trim().length).toBeGreaterThan(0);
+      expect(row.pocock.pt.trim().length).toBeGreaterThan(10);
+      expect(row.pocock.en.trim().length).toBeGreaterThan(10);
+      expect(row.poteto.pt.trim().length).toBeGreaterThan(10);
+      expect(row.poteto.en.trim().length).toBeGreaterThan(10);
+    }
+
+    const allSkillIds = new Set(skillsListRaw.map((s) => s.id));
+    expect(skillPairComparisons.length).toBe(4);
+    for (const pair of skillPairComparisons) {
+      expect(pair.pocockSkills.length).toBeGreaterThan(0);
+      expect(pair.potetoSkillIds.length).toBeGreaterThan(0);
+      for (const skillId of pair.potetoSkillIds) {
+        expect(allSkillIds.has(skillId)).toBe(true);
+      }
+      expect(pair.contrast.pt.trim().length).toBeGreaterThan(10);
+      expect(pair.contrast.en.trim().length).toBeGreaterThan(10);
+      expect(pair.whenToUse.pt.trim().length).toBeGreaterThan(10);
+      expect(pair.whenToUse.en.trim().length).toBeGreaterThan(10);
+    }
+
+    expect(hybridWorkflowSteps.length).toBe(4);
+    for (const item of hybridWorkflowSteps) {
+      expect(item.step.trim().length).toBe(2);
+      expect(item.title.pt.trim().length).toBeGreaterThan(0);
+      expect(item.title.en.trim().length).toBeGreaterThan(0);
+      expect(item.summary.pt.trim().length).toBeGreaterThan(10);
+      expect(item.summary.en.trim().length).toBeGreaterThan(10);
+      const renderedSkillIds = new Set(item.skills.map((s) => s.replace(/^\//, '')));
+      for (const skillId of item.potetoJumpIds) {
+        expect(allSkillIds.has(skillId)).toBe(true);
+        expect(renderedSkillIds.has(skillId)).toBe(true);
+      }
     }
   });
 });

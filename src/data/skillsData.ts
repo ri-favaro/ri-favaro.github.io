@@ -79,11 +79,70 @@ export interface GraphEdge {
   label: string;
 }
 
+export interface EcosystemComparisonRow {
+  dimension: {
+    pt: string;
+    en: string;
+  };
+  pocock: {
+    pt: string;
+    en: string;
+  };
+  poteto: {
+    pt: string;
+    en: string;
+  };
+}
+
+export interface SkillPairComparison {
+  id: string;
+  stage: {
+    pt: string;
+    en: string;
+  };
+  pocockSkills: string[];
+  potetoSkillIds: string[];
+  contrast: {
+    pt: string;
+    en: string;
+  };
+  whenToUse: {
+    pt: string;
+    en: string;
+  };
+}
+
+export interface HybridWorkflowStep {
+  step: string;
+  ecosystem: 'pocock' | 'poteto' | 'hybrid';
+  ecosystemLabel: {
+    pt: string;
+    en: string;
+  };
+  title: {
+    pt: string;
+    en: string;
+  };
+  skills: string[];
+  potetoJumpIds: string[];
+  summary: {
+    pt: string;
+    en: string;
+  };
+}
+
 export const authorAttribution = {
   name: 'Lauren Tan',
   handle: '@poteto',
   github: 'https://github.com/poteto',
   repo: 'https://github.com/cursor/plugins/tree/main/pstack/skills',
+};
+
+export const pocockAttribution = {
+  name: 'Matt Pocock',
+  handle: '@mattpocock',
+  github: 'https://github.com/mattpocock/skills',
+  website: 'https://www.aihero.dev/skills',
 };
 
 export const dailyPractices: DailyPractice[] = [
@@ -1495,3 +1554,236 @@ export const categoryColors: Record<
     dot: '#c084fc',
   },
 };
+
+export const ecosystemComparisonRows: EcosystemComparisonRow[] = [
+  {
+    dimension: {
+      pt: 'Foco principal',
+      en: 'Core focus',
+    },
+    pocock: {
+      pt: 'Upstream e engenharia de contexto: alinhamento de escopo, specs, modelagem de domínio e módulos profundos.',
+      en: 'Upstream & context engineering: scope alignment, specs, domain modeling, and deep module design.',
+    },
+    poteto: {
+      pt: 'Downstream e execução enxuta: velocidade com disciplina, subtração ativa de código, zero slop e prova em runtime.',
+      en: 'Downstream & lean execution: speed with discipline, active code subtraction, zero slop, and runtime proof.',
+    },
+  },
+  {
+    dimension: {
+      pt: 'Descoberta e intenção',
+      en: 'Discovery & intent',
+    },
+    pocock: {
+      pt: '/grill-me e /grill-with-docs entrevistam cada ramo da decisão até zerar ambiguidades antes da primeira linha.',
+      en: '/grill-me and /grill-with-docs interview every branch of the decision tree until ambiguity is zero.',
+    },
+    poteto: {
+      pt: '/in-your-own-words e /interrogate reformulam o objetivo rapidamente e pressionam premissas direto no fluxo.',
+      en: '/in-your-own-words and /interrogate restate the goal fast and stress-test assumptions inline.',
+    },
+  },
+  {
+    dimension: {
+      pt: 'Documentação e memória',
+      en: 'Docs & shared memory',
+    },
+    pocock: {
+      pt: 'Mantém GLOSSARY.md, ADRs, /to-spec e /to-tickets no tracker para sustentar projetos longos e multi-sessão.',
+      en: 'Maintains GLOSSARY.md, ADRs, /to-spec, and /to-tickets on the tracker for multi-session scope.',
+    },
+    poteto: {
+      pt: 'Reduz cerimônia documental; prioriza leitura direta do código (/how, /why) e esboço por tipos (/architect).',
+      en: 'Keeps doc ceremony minimal; relies on direct codebase grounding (/how, /why) and type sketches (/architect).',
+    },
+  },
+  {
+    dimension: {
+      pt: 'Design e código',
+      en: 'Code design & hygiene',
+    },
+    pocock: {
+      pt: '/codebase-design estrutura módulos profundos com interfaces enxutas e seams testáveis (Ousterhout / Feathers).',
+      en: '/codebase-design shapes deep modules with narrow interfaces and testable seams (Ousterhout / Feathers).',
+    },
+    poteto: {
+      pt: 'principle-subtract-before-you-add, /no-comments e /unslop cortam código morto, comentários óbvios e prosa de IA.',
+      en: 'principle-subtract-before-you-add, /no-comments, and /unslop strip dead code, obvious comments, and AI prose.',
+    },
+  },
+  {
+    dimension: {
+      pt: 'Testes e revisão',
+      en: 'Testing & review',
+    },
+    pocock: {
+      pt: '/tdd em fatias verticais nos seams + /code-review em 2 eixos paralelos (Standards + Fowler smells vs. Spec).',
+      en: '/tdd in vertical slices at agreed seams + dual-axis /code-review (Standards + Fowler smells vs. Spec).',
+    },
+    poteto: {
+      pt: 'principle-prove-it-works, /blast-radius e /arena exigem execução real de comandos e checagem fora do diff.',
+      en: 'principle-prove-it-works, /blast-radius, and /arena require real command execution and out-of-diff checks.',
+    },
+  },
+  {
+    dimension: {
+      pt: 'Quando priorizar',
+      en: 'When to prioritize',
+    },
+    pocock: {
+      pt: 'Regras de negócio densas, arquitetura nova, tickets interdependentes (/wayfinder) e equipes/agentes em paralelo.',
+      en: 'Dense business rules, new architecture, dependent ticket graphs (/wayfinder), and multi-agent work.',
+    },
+    poteto: {
+      pt: 'Implementação ágil, refatoração de código gerado por LLM, corte de ruído e validação rápida antes do PR.',
+      en: 'Fast implementation, refactoring LLM-generated code, noise removal, and rapid local verification before PR.',
+    },
+  },
+];
+
+export const skillPairComparisons: SkillPairComparison[] = [
+  {
+    id: 'pair-discovery',
+    stage: {
+      pt: '01 · Alinhamento antes de codar',
+      en: '01 · Alignment before coding',
+    },
+    pocockSkills: ['/grill-me', '/grill-with-docs'],
+    potetoSkillIds: ['in-your-own-words', 'interrogate'],
+    contrast: {
+      pt: 'Pocock conduz uma entrevista estruturada que percorre toda a árvore de decisões e atualiza GLOSSARY.md/ADRs no caminho. Poteto vai direto ao ponto: reformula o pedido em voz própria e testa bordas do plano em poucos turnos.',
+      en: 'Pocock runs a relentless decision-tree interview and updates GLOSSARY.md/ADRs inline. Poteto moves faster: restates intent in plain words and probes plan edges in just a few turns.',
+    },
+    whenToUse: {
+      pt: 'Uso /grill-with-docs quando a regra de negócio ainda está turva; uso /in-your-own-words quando o escopo já é claro.',
+      en: 'I pick /grill-with-docs when business rules are blurry; /in-your-own-words when scope is already clear.',
+    },
+  },
+  {
+    id: 'pair-architecture',
+    stage: {
+      pt: '02 · Arquitetura e especificação',
+      en: '02 · Architecture & specification',
+    },
+    pocockSkills: ['/to-spec', '/domain-modeling', '/codebase-design'],
+    potetoSkillIds: ['architect', 'arena'],
+    contrast: {
+      pt: 'Pocock formaliza vocabulário, seams e tracer-bullet tickets antes da implementação. Poteto esboça assinaturas e tipos vazios (/architect) e coloca modelos em competição em worktrees (/arena) para escolher na prática.',
+      en: 'Pocock formalizes vocabulary, seams, and tracer-bullet tickets up front. Poteto sketches empty type signatures (/architect) and pits models in worktrees (/arena) to pick empirically.',
+    },
+    whenToUse: {
+      pt: 'Pocock define onde ficam os seams do sistema; Poteto valida rapidamente qual implementação deixa o diff menor.',
+      en: 'Pocock defines where system seams live; Poteto quickly proves which implementation yields the cleanest diff.',
+    },
+  },
+  {
+    id: 'pair-execution',
+    stage: {
+      pt: '03 · Implementação e higiene do diff',
+      en: '03 · Implementation & diff hygiene',
+    },
+    pocockSkills: ['/tdd', '/implement'],
+    potetoSkillIds: ['principle-subtract-before-you-add', 'no-comments', 'unslop'],
+    contrast: {
+      pt: 'Pocock guia o ciclo red-green-refactor em fatias verticais presas aos seams combinados. Poteto foca na limpeza pós-geração: deletar código legado, remover comentários que narram o óbvio e cortar prosa genérica.',
+      en: 'Pocock drives red-green-refactor in vertical slices bound to agreed seams. Poteto targets post-generation hygiene: deleting dead code, stripping obvious comments, and cutting generic AI prose.',
+    },
+    whenToUse: {
+      pt: 'Escrevo a fatia com /tdd e passo /no-comments + /unslop antes de considerar o código legível.',
+      en: 'I build each vertical slice with /tdd, then run /no-comments + /unslop before calling the code readable.',
+    },
+  },
+  {
+    id: 'pair-verification',
+    stage: {
+      pt: '04 · Revisão e evidência de entrega',
+      en: '04 · Review & delivery proof',
+    },
+    pocockSkills: ['/code-review', '/pr'],
+    potetoSkillIds: ['principle-prove-it-works', 'blast-radius'],
+    contrast: {
+      pt: 'Pocock separa a revisão em dois subagentes cegos (Standards + smells de Fowler vs. aderência à Spec) e classifica risco do merge (one-way vs. two-way door). Poteto exige prova executável e varredura de impacto fora do diff.',
+      en: 'Pocock splits review into two isolated subagents (Standards + Fowler smells vs. Spec compliance) and rates merge blast radius. Poteto enforces runnable proof and out-of-diff impact scans.',
+    },
+    whenToUse: {
+      pt: 'Juntos fecham o ciclo: /blast-radius + testes locais provam que funciona; /code-review garante aderência à spec.',
+      en: 'Together they close the loop: /blast-radius + local tests prove it works; /code-review verifies spec fidelity.',
+    },
+  },
+];
+
+export const hybridWorkflowSteps: HybridWorkflowStep[] = [
+  {
+    step: '01',
+    ecosystem: 'pocock',
+    ecosystemLabel: {
+      pt: 'Upstream · Matt Pocock',
+      en: 'Upstream · Matt Pocock',
+    },
+    title: {
+      pt: 'Entrevista e vocabulário do domínio',
+      en: 'Interview & domain vocabulary',
+    },
+    skills: ['/grill-with-docs', '/domain-modeling'],
+    potetoJumpIds: [],
+    summary: {
+      pt: 'Destrava requisitos ambíguos antes de abrir arquivos e consolida termos reais do projeto em documentação enxuta.',
+      en: 'Resolves ambiguous requirements before opening files and locks domain terminology into lean project docs.',
+    },
+  },
+  {
+    step: '02',
+    ecosystem: 'pocock',
+    ecosystemLabel: {
+      pt: 'Arquitetura · Matt Pocock',
+      en: 'Architecture · Matt Pocock',
+    },
+    title: {
+      pt: 'Seams profundos e fatias verticais',
+      en: 'Deep seams & vertical slices',
+    },
+    skills: ['/codebase-design', '/to-spec', '/to-tickets'],
+    potetoJumpIds: [],
+    summary: {
+      pt: 'Desenha interfaces pequenas atrás de módulos profundos e quebra a entrega em fatias testáveis sem acoplamento.',
+      en: 'Designs narrow interfaces over deep modules and splits delivery into decoupled, testable vertical slices.',
+    },
+  },
+  {
+    step: '03',
+    ecosystem: 'poteto',
+    ecosystemLabel: {
+      pt: 'Execução · Poteto (pstack)',
+      en: 'Execution · Poteto (pstack)',
+    },
+    title: {
+      pt: 'Código mínimo e subtração ativa',
+      en: 'Minimal code & active subtraction',
+    },
+    skills: ['/architect', '/no-comments', '/unslop'],
+    potetoJumpIds: ['architect', 'no-comments', 'unslop'],
+    summary: {
+      pt: 'Valida assinaturas em TypeScript, implementa com foco em simplicidade e remove comentários redundantes e abstrações mortas.',
+      en: 'Validates TypeScript signatures, implements with minimal footprint, and strips redundant comments and dead wrappers.',
+    },
+  },
+  {
+    step: '04',
+    ecosystem: 'hybrid',
+    ecosystemLabel: {
+      pt: 'Portão Final · Híbrido',
+      en: 'Final Gate · Hybrid',
+    },
+    title: {
+      pt: 'Prova em runtime e revisão em dois eixos',
+      en: 'Runtime proof & two-axis review',
+    },
+    skills: ['/tdd', '/blast-radius', '/principle-prove-it-works', '/code-review'],
+    potetoJumpIds: ['tdd', 'blast-radius', 'principle-prove-it-works'],
+    summary: {
+      pt: 'Roda check, lint, testes e build localmente, mede o raio de impacto fora do diff e audita Standards vs. Spec antes do PR.',
+      en: 'Runs check, lint, tests, and build locally, scans out-of-diff blast radius, and audits Standards vs. Spec before PR.',
+    },
+  },
+];
