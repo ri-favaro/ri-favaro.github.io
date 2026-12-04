@@ -4,8 +4,12 @@ import SiteNav from '../components/SiteNav.astro';
 import {
   categoryColors,
   dailyPractices,
+  ecosystemComparisonRows,
   graphEdges,
   graphNodes,
+  hybridWorkflowSteps,
+  pocockAttribution,
+  skillPairComparisons,
   skillsListRaw,
   workflowsList,
 } from '../data/skillsData';
@@ -17,7 +21,7 @@ const totalPrinciples = skillsListRaw.filter((s) => s.kind === 'principle').leng
 
 <Layout
   title="Como Construo com Agentes de Código | Luiz Ricardo Favaro"
-  description="Playbook prático de engenharia de software com agentes LLM: orquestração de subagentes, 34 skills operacionais, 24 princípios de engenharia e verificação real."
+  description="Playbook prático de engenharia com agentes LLM: comparativo Matt Pocock vs. Poteto (pstack), fluxo híbrido upstream/downstream, 34 skills operacionais e 24 princípios."
 >
   <SiteNav active="skills" />
 
@@ -37,54 +41,109 @@ const totalPrinciples = skillsListRaw.filter((s) => s.kind === 'principle').leng
 
           <p class="ed-page-lead">
             <span data-lang="pt">
-              Desenvolvimento assistido por IA não é autocomplete passivo. É <strong>orquestração determinística</strong>, modelagem prévia de arquitetura, <strong>testes reais executados localmente</strong> e subtração ativa de complexidade antes de qualquer commit.
+              Desenvolvimento assistido por IA não é autocomplete passivo. No meu fluxo diário combino a <strong>engenharia de contexto e arquitetura upstream</strong> de <a href="#ecosystem-comparison" class="ed-text-link">Matt Pocock</a> com a <strong>execução enxuta, subtração de código e prova local</strong> do ecossistema <a href="#explorer" class="ed-text-link">pstack (@poteto)</a>.
             </span>
             <span data-lang="en">
-              AI-assisted development is not passive autocomplete. It is <strong>deterministic orchestration</strong>, upfront architecture modeling, <strong>real local test execution</strong>, and relentless complexity subtraction before any commit.
+              AI-assisted development is not passive autocomplete. My daily workflow pairs <strong>upstream context and architecture modeling</strong> from <a href="#ecosystem-comparison" class="ed-text-link">Matt Pocock</a> with the <strong>lean execution, code subtraction, and runtime proof</strong> of <a href="#explorer" class="ed-text-link">pstack (@poteto)</a>.
             </span>
           </p>
         </div>
 
-        <aside class="ed-attribution" aria-label="Crédito de Autoria">
-          <div class="ed-attribution-left">
-            <img
-              src="https://github.com/poteto.png"
-              alt="Avatar de Lauren Tan (@poteto)"
-              width="48"
-              height="48"
-              class="ed-attribution-avatar"
-              loading="lazy"
-            />
-            <div class="ed-attribution-copy">
-              <p class="ed-kicker">
-                <span data-lang="pt">Crédito e Autoria do Ecossistema</span>
-                <span data-lang="en">Ecosystem Author and Attribution</span>
-              </p>
-              <p>
-                <span data-lang="pt">
-                  As 58 skills, workflows e princípios deste catálogo foram desenhados e documentados por{' '}
-                  <a href="https://github.com/poteto" target="_blank" rel="noopener noreferrer">Lauren Tan (@poteto)</a>{' '}
-                  no projeto <a href="https://github.com/cursor/plugins/tree/main/pstack/skills" target="_blank" rel="noopener noreferrer">pstack</a>.
-                </span>
-                <span data-lang="en">
-                  The 58 skills, workflows, and principles in this catalog were created and maintained by{' '}
-                  <a href="https://github.com/poteto" target="_blank" rel="noopener noreferrer">Lauren Tan (@poteto)</a>{' '}
-                  in the <a href="https://github.com/cursor/plugins/tree/main/pstack/skills" target="_blank" rel="noopener noreferrer">pstack</a> repository.
-                </span>
-              </p>
+        <div class="ed-attribution-grid">
+          <aside class="ed-attribution" aria-label="Crédito de Autoria — Poteto">
+            <div class="ed-attribution-left">
+              <img
+                src="https://github.com/poteto.png"
+                alt="Avatar de Lauren Tan (@poteto)"
+                width="48"
+                height="48"
+                class="ed-attribution-avatar"
+                loading="lazy"
+              />
+              <div class="ed-attribution-copy">
+                <p class="ed-kicker">
+                  <span data-lang="pt">Execução &amp; Catálogo (58 itens)</span>
+                  <span data-lang="en">Execution &amp; Catalog (58 items)</span>
+                </p>
+                <p>
+                  <span data-lang="pt">
+                    As 58 skills, workflows e princípios do explorador abaixo são de{' '}
+                    <a href="https://github.com/poteto" target="_blank" rel="noopener noreferrer">Lauren Tan (@poteto)</a>{' '}
+                    no <a href="https://github.com/cursor/plugins/tree/main/pstack/skills" target="_blank" rel="noopener noreferrer">pstack</a>.
+                  </span>
+                  <span data-lang="en">
+                    The 58 skills, workflows, and principles in the explorer below were created by{' '}
+                    <a href="https://github.com/poteto" target="_blank" rel="noopener noreferrer">Lauren Tan (@poteto)</a>{' '}
+                    in <a href="https://github.com/cursor/plugins/tree/main/pstack/skills" target="_blank" rel="noopener noreferrer">pstack</a>.
+                  </span>
+                </p>
+              </div>
             </div>
-          </div>
 
-          <a
-            href="https://github.com/poteto"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="ed-cta"
-            aria-label="Perfil do GitHub de @poteto"
-          >
-            github.com/poteto
-          </a>
-        </aside>
+            <div class="ed-attribution-actions">
+              <a
+                href="https://github.com/poteto"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ed-cta"
+                aria-label="Perfil do GitHub de @poteto"
+              >
+                github.com/poteto
+              </a>
+            </div>
+          </aside>
+
+          <aside class="ed-attribution" aria-label="Crédito de Autoria — Matt Pocock">
+            <div class="ed-attribution-left">
+              <img
+                src="https://github.com/mattpocock.png"
+                alt="Avatar de Matt Pocock (@mattpocock)"
+                width="48"
+                height="48"
+                class="ed-attribution-avatar"
+                loading="lazy"
+              />
+              <div class="ed-attribution-copy">
+                <p class="ed-kicker">
+                  <span data-lang="pt">Planejamento &amp; Arquitetura Upstream</span>
+                  <span data-lang="en">Upstream Planning &amp; Architecture</span>
+                </p>
+                <p>
+                  <span data-lang="pt">
+                    As skills de entrevista, specs, domínio, módulos profundos e code review em dois eixos são de{' '}
+                    <a href={pocockAttribution.github} target="_blank" rel="noopener noreferrer">{pocockAttribution.name}</a>{' '}
+                    em <a href={pocockAttribution.website} target="_blank" rel="noopener noreferrer">aihero.dev/skills</a>.
+                  </span>
+                  <span data-lang="en">
+                    The grilling, spec, domain modeling, deep-module design, and two-axis review skills are by{' '}
+                    <a href={pocockAttribution.github} target="_blank" rel="noopener noreferrer">{pocockAttribution.name}</a>{' '}
+                    at <a href={pocockAttribution.website} target="_blank" rel="noopener noreferrer">aihero.dev/skills</a>.
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            <div class="ed-attribution-actions">
+              <a
+                href={pocockAttribution.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ed-cta"
+                aria-label="Repositório mattpocock/skills no GitHub"
+              >
+                mattpocock/skills
+              </a>
+              <a
+                href={pocockAttribution.website}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ed-text-link"
+              >
+                aihero.dev/skills
+              </a>
+            </div>
+          </aside>
+        </div>
 
         <details class="ed-tldr" id="tldr-summary">
           <summary aria-expanded="false">
@@ -253,19 +312,175 @@ const totalPrinciples = skillsListRaw.filter((s) => s.kind === 'principle').leng
       </div>
     </section>
 
-    <section class="ed-band ed-band-surface-1 ed-section" id="explorer">
+    <section class="ed-band ed-band-surface-1 ed-section" id="ecosystem-comparison">
       <div class="ed-band-inner">
         <div class="ed-projects-head">
           <h2 class="ed-display-heading">
-            <span data-lang="pt">Explorador Interativo (58)</span>
-            <span data-lang="en">Interactive Explorer (58)</span>
+            <span data-lang="pt">Matt Pocock vs. Poteto: Dois Modelos Mentais</span>
+            <span data-lang="en">Matt Pocock vs. Poteto: Two Mental Models</span>
           </h2>
           <p class="ed-projects-intro">
             <span data-lang="pt">
-              Consulte o mapa de dependências, cadeias de execução ou use a busca em tempo real pressionando /.
+              Em produção, os dois conjuntos não competem: Pocock blinda clareza, domínio e arquitetura antes do código; Poteto acelera a entrega cortando ruído e exigindo prova executável.
             </span>
             <span data-lang="en">
-              Explore dependency maps, execution chains, or live search by pressing /.
+              In practice, both skillsets complement each other: Pocock locks down clarity, domain, and architecture up front; Poteto speeds up execution by cutting noise and enforcing runtime proof.
+            </span>
+          </p>
+        </div>
+
+        <div class="ed-compare-wrap">
+          <div class="ed-compare-block">
+            <h3 class="ed-sub-heading">
+              <span data-lang="pt">Comparativo de Filosofia e Processo</span>
+              <span data-lang="en">Philosophy &amp; Process Matrix</span>
+            </h3>
+
+            <div class="ed-compare-table-scroll" role="region" tabindex="0" aria-label="Tabela comparativa Matt Pocock vs Poteto">
+              <table class="ed-compare-table">
+                <thead>
+                  <tr>
+                    <th scope="col">
+                      <span data-lang="pt">Dimensão</span>
+                      <span data-lang="en">Dimension</span>
+                    </th>
+                    <th scope="col">Matt Pocock (mattpocock/skills)</th>
+                    <th scope="col">Lauren Tan (@poteto · pstack)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ecosystemComparisonRows.map((row) => (
+                    <tr>
+                      <th scope="row">
+                        <span data-lang="pt">{row.dimension.pt}</span>
+                        <span data-lang="en">{row.dimension.en}</span>
+                      </th>
+                      <td>
+                        <span data-lang="pt">{row.pocock.pt}</span>
+                        <span data-lang="en">{row.pocock.en}</span>
+                      </td>
+                      <td>
+                        <span data-lang="pt">{row.poteto.pt}</span>
+                        <span data-lang="en">{row.poteto.en}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="ed-compare-block">
+            <h3 class="ed-sub-heading">
+              <span data-lang="pt">Pares de Skills na Prática</span>
+              <span data-lang="en">Skill Pairs in Practice</span>
+            </h3>
+
+            <div class="ed-content-grid-2">
+              {skillPairComparisons.map((pair) => (
+                <article class="ed-block" id={pair.id}>
+                  <p class="ed-meta-line tabular">
+                    <span data-lang="pt">{pair.stage.pt}</span>
+                    <span data-lang="en">{pair.stage.en}</span>
+                  </p>
+
+                  <div class="ed-pair-groups">
+                    <div class="ed-pair-row">
+                      <span class="rel-lbl">Pocock:</span>
+                      {pair.pocockSkills.map((skill) => (
+                        <span class="ed-pair-tag">{skill}</span>
+                      ))}
+                    </div>
+
+                    <div class="ed-pair-row">
+                      <span class="rel-lbl">Poteto:</span>
+                      {pair.potetoSkillIds.map((skillId) => (
+                        <a
+                          class="ed-pair-tag"
+                          href={`#skill-${skillId}`}
+                          data-jump={skillId}
+                        >
+                          /{skillId}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+
+                  <p>
+                    <span data-lang="pt">{pair.contrast.pt}</span>
+                    <span data-lang="en">{pair.contrast.en}</span>
+                  </p>
+
+                  <p class="ed-pair-verdict">
+                    <span data-lang="pt">{pair.whenToUse.pt}</span>
+                    <span data-lang="en">{pair.whenToUse.en}</span>
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          <div class="ed-compare-block">
+            <h3 class="ed-sub-heading">
+              <span data-lang="pt">Fluxo Híbrido: Pocock no Planejamento, Poteto na Execução</span>
+              <span data-lang="en">Hybrid Workflow: Pocock Upstream, Poteto Downstream</span>
+            </h3>
+
+            <div class="ed-hybrid-grid">
+              {hybridWorkflowSteps.map((item) => (
+                <article class="ed-block">
+                  <div class="ed-hybrid-head">
+                    <p class="ed-meta-line tabular">{item.step}</p>
+                    <span class="cat-badge">
+                      <span data-lang="pt">{item.ecosystemLabel.pt}</span>
+                      <span data-lang="en">{item.ecosystemLabel.en}</span>
+                    </span>
+                  </div>
+
+                  <h4>
+                    <span data-lang="pt">{item.title.pt}</span>
+                    <span data-lang="en">{item.title.en}</span>
+                  </h4>
+
+                  <p>
+                    <span data-lang="pt">{item.summary.pt}</span>
+                    <span data-lang="en">{item.summary.en}</span>
+                  </p>
+
+                  <div class="ed-pair-row">
+                    {item.skills.map((skill) => {
+                      const cleanId = skill.replace(/^\//, '');
+                      const hasCatalogMatch = item.potetoJumpIds.includes(cleanId);
+                      return hasCatalogMatch ? (
+                        <a class="ed-pair-tag" href={`#skill-${cleanId}`} data-jump={cleanId}>
+                          {skill}
+                        </a>
+                      ) : (
+                        <span class="ed-pair-tag">{skill}</span>
+                      );
+                    })}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ed-band ed-band-surface-1 ed-section ed-section-divided" id="explorer">
+      <div class="ed-band-inner">
+        <div class="ed-projects-head">
+          <h2 class="ed-display-heading">
+            <span data-lang="pt">Explorador Interativo pstack (58)</span>
+            <span data-lang="en">Interactive pstack Explorer (58)</span>
+          </h2>
+          <p class="ed-projects-intro">
+            <span data-lang="pt">
+              Catálogo completo do ecossistema Poteto (pstack): consulte dependências, cadeias de execução ou busque pressionando /.
+            </span>
+            <span data-lang="en">
+              Complete Poteto (pstack) catalog: explore dependency maps, execution chains, or live search by pressing /.
             </span>
           </p>
         </div>
