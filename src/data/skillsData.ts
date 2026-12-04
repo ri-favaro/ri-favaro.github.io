@@ -1779,7 +1779,7 @@ export const hybridWorkflowSteps: HybridWorkflowStep[] = [
       pt: 'Prova em runtime e revisão em dois eixos',
       en: 'Runtime proof & two-axis review',
     },
-    skills: ['/tdd', '/blast-radius', '/code-review'],
+    skills: ['/tdd', '/blast-radius', '/principle-prove-it-works', '/code-review'],
     potetoJumpIds: ['tdd', 'blast-radius', 'principle-prove-it-works'],
     summary: {
       pt: 'Roda check, lint, testes e build localmente, mede o raio de impacto fora do diff e audita Standards vs. Spec antes do PR.',

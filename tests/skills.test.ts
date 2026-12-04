@@ -123,8 +123,10 @@ describe('Skills Explorer Data (skillsData.ts)', () => {
       expect(item.title.en.trim().length).toBeGreaterThan(0);
       expect(item.summary.pt.trim().length).toBeGreaterThan(10);
       expect(item.summary.en.trim().length).toBeGreaterThan(10);
+      const renderedSkillIds = new Set(item.skills.map((s) => s.replace(/^\//, '')));
       for (const skillId of item.potetoJumpIds) {
         expect(allSkillIds.has(skillId)).toBe(true);
+        expect(renderedSkillIds.has(skillId)).toBe(true);
       }
     }
   });
