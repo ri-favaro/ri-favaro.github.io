@@ -3,36 +3,95 @@ name: CI / Quality Checks
 on:
   pull_request:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+      - 'AGENTS.md'
+      - 'MERGE_RULES.md'
+      - '.gitignore'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+
 jobs:
   validate:
-    name: Typecheck, Lint & Test
+    name: Typecheck, Lint, Test & Build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
+
+      - name: Cache node_modules
+        id: cache-node-modules
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}
 
       - name: Install dependencies
-        run: npm ci
+        if: steps.cache-node-modules.outputs.cache-hit != 'true'
+        run: npm ci --prefer-offline --no-audit --no-fund
 
-      - name: Type check (astro check)
-        run: npm run check
+      - name: Run Build, Lint & Tests in parallel, then Typecheck
+        shell: bash
+        run: |
+          set -euo pipefail
 
-      - name: Lint & format check (Biome)
-        run: npm run lint
+          # Fase 1: Build (também sincroniza .astro/), Lint e Testes em paralelo
+          ./node_modules/.bin/astro build > /tmp/build.log 2>&1 &
+          PID_BUILD=$!
 
-      - name: Unit tests (Vitest)
-        run: npm run test
+          ./node_modules/.bin/biome check . > /tmp/lint.log 2>&1 &
+          PID_LINT=$!
 
-      - name: Build Astro site
-        run: npm run build
+          ./node_modules/.bin/vitest run > /tmp/test.log 2>&1 &
+          PID_TEST=$!
+
+          STATUS=0
+          BUILD_RC=0
+          LINT_RC=0
+          TEST_RC=0
+
+          wait "$PID_BUILD" || BUILD_RC=$?
+          wait "$PID_LINT"  || LINT_RC=$?
+          wait "$PID_TEST"  || TEST_RC=$?
+
+          echo "::group::Build Astro site (exit $BUILD_RC)"
+          cat /tmp/build.log
+          echo "::endgroup::"
+
+          echo "::group::Lint & format check - Biome (exit $LINT_RC)"
+          cat /tmp/lint.log
+          echo "::endgroup::"
+
+          echo "::group::Unit tests - Vitest (exit $TEST_RC)"
+          cat /tmp/test.log
+          echo "::endgroup::"
+
+          if [ "$BUILD_RC" -ne 0 ] || [ "$LINT_RC" -ne 0 ] || [ "$TEST_RC" -ne 0 ]; then
+            STATUS=1
+          fi
+
+          # Fase 2: Typecheck direto via astro-check (reutiliza .astro/ gerado pelo build, sem sync duplicado)
+          if [ "$BUILD_RC" -eq 0 ]; then
+            echo "::group::Type check - astro-check"
+            ./node_modules/.bin/astro-check || STATUS=1
+            echo "::endgroup::"
+          fi
+
+          exit "$STATUS"
