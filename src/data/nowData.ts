@@ -1,22 +1,14 @@
+import type { BilingualText } from './types';
+
 export interface NowItem {
   id: string;
-  tag: {
-    pt: string;
-    en: string;
-  };
-  title: {
-    pt: string;
-    en: string;
-  };
-  description: {
-    pt: string;
-    en: string;
-  };
+  tag: BilingualText;
+  title: BilingualText;
+  description: BilingualText;
 }
 
 export const nowMeta = {
   updatedAt: '2026-11',
-  location: 'Guarujá, SP, Brasil',
   intro: {
     pt: 'Um resumo direto do que estou construindo, integrando e estudando neste momento.',
     en: 'A concise snapshot of what I am building, integrating, and studying right now.',

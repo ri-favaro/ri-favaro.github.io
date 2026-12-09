@@ -3,10 +3,13 @@ import ProjectCard from '../components/ProjectCard.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteNav from '../components/SiteNav.astro';
 import { projects } from '../data/projects';
+import { skillsListRaw } from '../data/skillsData';
 import { content, skillsList, socialLinks } from '../data/translations';
 import Layout from '../layouts/Layout.astro';
 
 const projectCountLabel = String(projects.length).padStart(2, '0');
+const totalSkills = skillsListRaw.filter((s) => s.kind === 'skill').length;
+const totalPrinciples = skillsListRaw.filter((s) => s.kind === 'principle').length;
 ---
 
 <Layout>
@@ -116,10 +119,10 @@ const projectCountLabel = String(projects.length).padStart(2, '0');
             </h3>
             <p>
               <span data-lang="pt">
-                Playbook prático baseado no ecossistema pstack de <strong>Lauren Tan (@poteto)</strong>: 34 skills operacionais, 24 princípios de engenharia, grafo interativo e testes reais.
+                Playbook prático baseado no ecossistema pstack de <strong>Lauren Tan (@poteto)</strong>: {totalSkills} skills operacionais, {totalPrinciples} princípios de engenharia, grafo interativo e testes reais.
               </span>
               <span data-lang="en">
-                Practical playbook based on <strong>Lauren Tan's (@poteto)</strong> pstack ecosystem: 34 operational skills, 24 engineering principles, interactive graph, and real tests.
+                Practical playbook based on <strong>Lauren Tan's (@poteto)</strong> pstack ecosystem: {totalSkills} operational skills, {totalPrinciples} engineering principles, interactive graph, and real tests.
               </span>
             </p>
             <a href="/skills" class="ed-cta">
@@ -160,12 +163,9 @@ const projectCountLabel = String(projects.length).padStart(2, '0');
   <SiteFooter showStatement />
 
   <script>
+    import { onDomReady } from '../scripts/dom';
     import { initGradientRenderer } from '../scripts/texturedGradients';
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initGradientRenderer);
-    } else {
-      initGradientRenderer();
-    }
+    onDomReady(initGradientRenderer);
   </script>
 </Layout>

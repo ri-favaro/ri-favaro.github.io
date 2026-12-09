@@ -2,40 +2,18 @@
 import { getCollection } from 'astro:content';
 import SiteFooter from '../../components/SiteFooter.astro';
 import SiteNav from '../../components/SiteNav.astro';
+import { groupNotesBySlug } from '../../data/notes';
 import Layout from '../../layouts/Layout.astro';
 
 const allNotes = await getCollection('notes');
-
-const grouped = new Map<
-  string,
-  {
-    slug: string;
-    publishedAt: string;
-    pt?: (typeof allNotes)[number];
-    en?: (typeof allNotes)[number];
-  }
->();
-
-for (const entry of allNotes) {
-  const current = grouped.get(entry.data.noteSlug) ?? {
-    slug: entry.data.noteSlug,
-    publishedAt: entry.data.publishedAt,
-  };
-  if (entry.data.lang === 'pt') current.pt = entry;
-  if (entry.data.lang === 'en') current.en = entry;
-  grouped.set(entry.data.noteSlug, current);
-}
-
-const notes = Array.from(grouped.values()).sort((a, b) =>
-  b.publishedAt.localeCompare(a.publishedAt),
-);
+const notes = groupNotesBySlug(allNotes);
 ---
 
 <Layout
   title="Notas Técnicas | Luiz Ricardo Favaro"
   description="Notas curtas de engenharia de software sobre IA local, RAG vetorial, integrações e arquitetura."
 >
-  <SiteNav active="notes" />
+  <SiteNav />
 
   <main>
     <section class="ed-band ed-band-surface-1 ed-page-header">
@@ -87,7 +65,10 @@ const notes = Array.from(grouped.values()).sort((a, b) =>
               <span data-lang="pt">{item.pt?.data.summary}</span>
               <span data-lang="en">{item.en?.data.summary}</span>
             </p>
-            <p class="ed-stack-line">{(item.pt?.data.tags ?? []).join(' · ')}</p>
+            <p class="ed-stack-line">
+              <span data-lang="pt">{(item.pt?.data.tags ?? []).join(' · ')}</span>
+              <span data-lang="en">{(item.en?.data.tags ?? item.pt?.data.tags ?? []).join(' · ')}</span>
+            </p>
             <div class="ed-project-actions">
               <a class="ed-text-link" href={`/notes/${item.slug}`}>
                 <span data-lang="pt">Ler nota</span>

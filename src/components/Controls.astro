@@ -21,6 +21,8 @@
 </div>
 
 <script>
+  import { onDomReady } from '../scripts/dom';
+
   function setupControls() {
     const themeBtn = document.getElementById('theme-toggle');
     const langBtn = document.getElementById('lang-toggle');
@@ -74,9 +76,5 @@
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupControls);
-  } else {
-    setupControls();
-  }
+  onDomReady(setupControls);
 </script>

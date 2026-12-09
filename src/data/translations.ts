@@ -52,8 +52,8 @@ export const skillsList = [
   'React',
   'PostgreSQL / Supabase',
   'Docker',
-  'IA & LLMs (Claude, RAG)',
-  'APIs REST & N8N',
+  'AI & LLMs (Claude, RAG)',
+  'REST APIs & N8N',
   'Python',
   'Clean Architecture / DDD',
 ];

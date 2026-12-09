@@ -49,16 +49,18 @@ O GitHub Pages é uma hospedagem de **arquivos estáticos**. Agentes devem respe
 ## 3. Arquitetura e Organização de Código
 
 ### 3.1. Estado Atual
-- **Framework SSG**: **Astro v5** com integração **React** (`@astrojs/react`) e TypeScript.
+- **Framework SSG**: **Astro v7** com **TypeScript** estrito (`astro/tsconfigs/strict`).
 - **Deploy**: GitHub Actions automatizado via `.github/workflows/deploy.yml`.
 - **Estrutura de Pastas**:
-  - `src/pages/index.astro`: Página principal estática.
-  - `src/components/`: Componentes reutilizáveis (`Controls.astro`, `ProjectCard.astro`, etc.).
-  - `src/data/`: Fontes de dados tipadas (`projects.ts`, `translations.ts`).
-  - `src/styles/global.css`: CSS global, temas Dark/Light e variáveis.
-  - `public/`: Assets estáticos (`avatar.jpg`) e mini-apps em `public/apps/<nome>/`.
-- **Internacionalização**: Suporte bilíngue nativo e instantâneo via CSS e `html[lang="pt|en"]`.
+  - `src/pages/`: Rotas estáticas (`index.astro`, `projects/`, `skills.astro`, `resume.astro`, `now.astro`, `notes/`).
+  - `src/components/`: Componentes reutilizáveis (`Controls.astro`, `ProjectCard.astro`, `SiteNav.astro`, `SiteFooter.astro`).
+  - `src/data/`: Fontes de dados tipadas (`types.ts`, `projects.ts`, `skillsData.ts`, `resumeData.ts`, `nowData.ts`, `notes.ts`, `gradients.ts`, `translations.ts`).
+  - `src/scripts/`: Scripts client-side exclusivamente em TypeScript (`dom.ts`, `skillsExplorer.ts`, `skillsSearch.ts`, `texturedGradients.ts`).
+  - `src/styles/antislop.css`: CSS global do sistema Aurora Field + Sora, temas Dark/Light e variáveis.
+  - `public/`: Assets estáticos (`avatar.jpg`, `cv-luiz-ricardo-favaro.pdf`, `projects/`, `apps/`).
+- **Internacionalização**: Suporte bilíngue nativo e instantâneo via CSS e `html[lang="pt|en"]`. Use sempre `BilingualText` / `BilingualList` de `src/data/types.ts` em vez de repetir `{ pt: string; en: string }`.
 - **Temas**: Alternância de tema Dark/Light com persistência em `localStorage` e script anti-FOUC no `<head>`.
+- **Guardrails Automatizados**: `tests/antislop.test.ts` e `tests/hygiene.test.ts` validam automaticamente em CI as regras anti-slop (zero bordas/divisores fora de `@media print`, zero `border-radius`, zero em-dash, apenas 5 hexes Aurora, apenas pesos `400`/`700`), ausência de `.js` em `src/`, ausência de assets órfãos em `public/`, exports não utilizados em `src/data/` e links quebrados na documentação.
 
 ### 3.2. Estratégia de Evolução (Evolução Gradual para SSG Moderno)
 Quando o projeto migrar para bundler/SSG (Astro ou Vite + React):

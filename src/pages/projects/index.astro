@@ -48,12 +48,9 @@ import Layout from '../../layouts/Layout.astro';
   <SiteFooter />
 
   <script>
+    import { onDomReady } from '../../scripts/dom';
     import { initGradientRenderer } from '../../scripts/texturedGradients';
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initGradientRenderer);
-    } else {
-      initGradientRenderer();
-    }
+    onDomReady(initGradientRenderer);
   </script>
 </Layout>

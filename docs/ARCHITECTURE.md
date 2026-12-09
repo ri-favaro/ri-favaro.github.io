@@ -11,15 +11,14 @@ As versões declaradas em [`package.json`](../package.json) compõem a base do p
 | Camada | Tecnologia | Versão (package.json) | Papel |
 | :--- | :--- | :--- | :--- |
 | **Framework SSG** | Astro | `^7.4.11` | Geração de páginas estáticas com zero JS por padrão |
-| **UI / Ilhas** | React (`@astrojs/react`, `react`, `react-dom`) | `^7.1.8` / `^19.0.0` | Suporte a componentes interativos quando necessário |
 | **Linguagem** | TypeScript | `^5.7.3` | Tipagem estática (`astro/tsconfigs/strict`) |
 | **Type Check** | `@astrojs/check` | `^0.9.12` | Verificação de tipos em arquivos `.astro` e `.ts` |
 | **Lint & Formatação** | Biome (`@biomejs/biome`) | `^2.6.7` | Linter e formatter unificado (`biome.json`) |
-| **Testes Unitários** | Vitest | `^5.1.0` | Suíte de testes de dados e traduções |
+| **Testes Unitários** | Vitest | `^5.1.0` | Suíte de testes de dados, i18n, anti-slop e higiene |
 
 ### Configuração de Tooling
-- **TypeScript (`tsconfig.json`)**: estende `astro/tsconfigs/strict` com `jsx: "react-jsx"` e `jsxImportSource: "react"`.
-- **Biome (`biome.json`)**: escopo em `src/**/*.ts`, `src/**/*.tsx`, `src/**/*.js` e `tests/**/*.ts`, com indentação de 2 espaços, largura de linha 100, aspas simples e ponto e vírgula obrigatório.
+- **TypeScript (`tsconfig.json`)**: estende `astro/tsconfigs/strict`.
+- **Biome (`biome.json`)**: escopo em `src/**/*.ts`, `src/**/*.css`, `tests/**/*.ts` e `astro.config.mjs`, com indentação de 2 espaços, largura de linha 100, aspas simples e ponto e vírgula obrigatório.
 
 ---
 
@@ -29,7 +28,6 @@ O projeto é configurado em [`astro.config.mjs`](../astro.config.mjs) para gerar
 
 - `site: 'https://ri-favaro.github.io'`
 - `base: '/'`
-- `integrations: [react()]`
 
 ### Limites de Hospedagem (GitHub Pages)
 Por ser servido estaticamente no GitHub Pages:
@@ -50,13 +48,14 @@ ri-favaro.github.io/
 ├── docs/                    # Documentação técnica e diretrizes para humanos e agentes
 ├── public/                  # Assets estáticos servidos na raiz (avatar.jpg, apps/)
 ├── src/
-│   ├── components/          # Componentes Astro reutilizáveis (Controls.astro, ProjectCard.astro)
-│   ├── data/                # Fontes de dados tipadas e dicionários i18n (projects.ts, skillsData.ts, translations.ts)
+│   ├── components/          # Componentes Astro reutilizáveis (Controls, ProjectCard, SiteNav, SiteFooter)
+│   ├── content/notes/       # Notas técnicas bilíngues em Markdown (Content Collections)
+│   ├── data/                # Fontes de dados tipadas e dicionários i18n (types.ts, projects.ts, skillsData.ts, ...)
 │   ├── layouts/             # Layout base com meta tags, Open Graph e script anti-FOUC (Layout.astro)
-│   ├── pages/               # Rotas estáticas (index.astro, skills.astro)
-│   ├── scripts/             # Scripts client-side para interatividade (skillsExplorer.js)
-│   └── styles/              # Tokens CSS globais, temas Dark/Light e utilitários (global.css)
-├── tests/                   # Testes unitários Vitest (projects.test.ts, skills.test.ts, translations.test.ts)
+│   ├── pages/               # Rotas estáticas (index, projects/, skills, resume, now, notes/)
+│   ├── scripts/             # Scripts client-side em TypeScript (dom.ts, skillsExplorer.ts, skillsSearch.ts, texturedGradients.ts)
+│   └── styles/              # Tokens CSS globais, temas Dark/Light e design anti-slop (antislop.css)
+├── tests/                   # Testes Vitest (dados, i18n, antislop.test.ts, hygiene.test.ts)
 ├── AGENTS.md                # Diretrizes operacionais gerais para agentes
 ├── MERGE_RULES.md           # Matriz de risco e autonomia de merge
 └── README.md                # Guia de início rápido e índice documental

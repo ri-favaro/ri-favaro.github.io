@@ -1,3 +1,5 @@
+import type { BilingualText } from './types';
+
 export interface SkillRelation {
   uses?: string[];
   usedBy?: string[];
@@ -19,48 +21,27 @@ export interface SkillItem {
     | 'Delegacao';
   command: string;
   manualOnly: boolean;
-  summary: {
-    pt: string;
-    en: string;
-  };
+  summary: BilingualText;
   example: string;
   relations: SkillRelation;
 }
 
 export interface WorkflowItem {
   id: string;
-  title: {
-    pt: string;
-    en: string;
-  };
-  tag: {
-    pt: string;
-    en: string;
-  };
-  desc: {
-    pt: string;
-    en: string;
-  };
+  title: BilingualText;
+  tag: BilingualText;
+  desc: BilingualText;
   steps: Array<{
     skillId: string;
-    role: {
-      pt: string;
-      en: string;
-    };
+    role: BilingualText;
   }>;
 }
 
 export interface DailyPractice {
   step: string;
-  title: {
-    pt: string;
-    en: string;
-  };
+  title: BilingualText;
   skills: string[];
-  summary: {
-    pt: string;
-    en: string;
-  };
+  summary: BilingualText;
   principle: string;
 }
 
@@ -80,55 +61,28 @@ export interface GraphEdge {
 }
 
 export interface EcosystemComparisonRow {
-  dimension: {
-    pt: string;
-    en: string;
-  };
-  pocock: {
-    pt: string;
-    en: string;
-  };
-  poteto: {
-    pt: string;
-    en: string;
-  };
+  dimension: BilingualText;
+  pocock: BilingualText;
+  poteto: BilingualText;
 }
 
 export interface SkillPairComparison {
   id: string;
-  stage: {
-    pt: string;
-    en: string;
-  };
+  stage: BilingualText;
   pocockSkills: string[];
   potetoSkillIds: string[];
-  contrast: {
-    pt: string;
-    en: string;
-  };
-  whenToUse: {
-    pt: string;
-    en: string;
-  };
+  contrast: BilingualText;
+  whenToUse: BilingualText;
 }
 
 export interface HybridWorkflowStep {
   step: string;
   ecosystem: 'pocock' | 'poteto' | 'hybrid';
-  ecosystemLabel: {
-    pt: string;
-    en: string;
-  };
-  title: {
-    pt: string;
-    en: string;
-  };
+  ecosystemLabel: BilingualText;
+  title: BilingualText;
   skills: string[];
   potetoJumpIds: string[];
-  summary: {
-    pt: string;
-    en: string;
-  };
+  summary: BilingualText;
 }
 
 export const authorAttribution = {
@@ -1494,66 +1448,6 @@ export const graphEdges: GraphEdge[] = [
   { from: 'tdd', to: 'blast-radius', label: 'combina' },
   { from: 'tdd', to: 'typescript-best-practices', label: 'combina' },
 ];
-
-export const categoryColors: Record<
-  SkillItem['category'],
-  { bg: string; text: string; border: string; dot: string }
-> = {
-  Orquestracao: {
-    bg: 'rgba(251, 191, 36, 0.14)',
-    text: '#fbbf24',
-    border: 'rgba(251, 191, 36, 0.35)',
-    dot: '#fbbf24',
-  },
-  Investigacao: {
-    bg: 'rgba(56, 189, 248, 0.14)',
-    text: '#38bdf8',
-    border: 'rgba(56, 189, 248, 0.35)',
-    dot: '#38bdf8',
-  },
-  Arquitetura: {
-    bg: 'rgba(129, 140, 248, 0.16)',
-    text: '#a5b4fc',
-    border: 'rgba(129, 140, 248, 0.4)',
-    dot: '#818cf8',
-  },
-  Qualidade: {
-    bg: 'rgba(251, 113, 133, 0.14)',
-    text: '#fda4af',
-    border: 'rgba(251, 113, 133, 0.35)',
-    dot: '#fb7185',
-  },
-  Verificacao: {
-    bg: 'rgba(52, 211, 153, 0.14)',
-    text: '#34d399',
-    border: 'rgba(52, 211, 153, 0.35)',
-    dot: '#34d399',
-  },
-  Comunicacao: {
-    bg: 'rgba(192, 132, 252, 0.14)',
-    text: '#d8b4fe',
-    border: 'rgba(192, 132, 252, 0.35)',
-    dot: '#c084fc',
-  },
-  Meta: {
-    bg: 'rgba(251, 146, 60, 0.14)',
-    text: '#fdba74',
-    border: 'rgba(251, 146, 60, 0.35)',
-    dot: '#fb923c',
-  },
-  Core: {
-    bg: 'rgba(56, 189, 248, 0.14)',
-    text: '#7dd3fc',
-    border: 'rgba(56, 189, 248, 0.35)',
-    dot: '#38bdf8',
-  },
-  Delegacao: {
-    bg: 'rgba(192, 132, 252, 0.14)',
-    text: '#d8b4fe',
-    border: 'rgba(192, 132, 252, 0.35)',
-    dot: '#c084fc',
-  },
-};
 
 export const ecosystemComparisonRows: EcosystemComparisonRow[] = [
   {

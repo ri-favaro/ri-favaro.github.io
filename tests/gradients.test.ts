@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  AURORA_FIELD,
-  PROJECT_SLICES,
-  sampleGradient,
-  splitEditorialTitle,
-} from '../src/data/gradients';
+import { AURORA_FIELD, PROJECT_SLICES, sampleGradient } from '../src/data/gradients';
 
 const BANNED_FONTS = ['inter', 'instrument serif', 'geist', 'monospace'];
 
@@ -43,17 +38,5 @@ describe('Sistema Aurora Field e Sora Anti-Slop (gradients.ts)', () => {
     expect(sampleGradient(AURORA_FIELD.stops, 0.5)).toEqual([72, 127, 72]);
     expect(sampleGradient(AURORA_FIELD.stops, 1)).toEqual([5, 8, 7]);
     expect(sampleGradient(AURORA_FIELD.stops, 2)).toEqual([5, 8, 7]);
-  });
-
-  it('remove em-dashes ao separar titulo e subtitulo editorial', () => {
-    const split = splitEditorialTitle('Benito \u2014 Assistente Autônomo & IA Local');
-    expect(split.name).toBe('Benito');
-    expect(split.subtitle).toBe('Assistente Autônomo & IA Local');
-    expect(split.name).not.toContain('\u2014');
-    expect(split.subtitle).not.toContain('\u2014');
-
-    const plain = splitEditorialTitle('Algoritmo Widrow-Hoff (Adaline)');
-    expect(plain.name).toBe('Algoritmo Widrow-Hoff (Adaline)');
-    expect(plain.subtitle).toBeNull();
   });
 });

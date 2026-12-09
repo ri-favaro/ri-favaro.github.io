@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { groupNotesBySlug } from '../src/data/notes';
 
 const noteModules = import.meta.glob('../src/content/notes/*.md', {
   query: '?raw',
@@ -50,5 +51,20 @@ describe('Notas Técnicas (src/content/notes)', () => {
       expect(langs.has('pt'), `Slug "${slug}" sem versão PT`).toBe(true);
       expect(langs.has('en'), `Slug "${slug}" sem versão EN`).toBe(true);
     }
+  });
+
+  it('groupNotesBySlug agrupa pares PT/EN e ordena por data decrescente', () => {
+    const grouped = groupNotesBySlug([
+      { data: { noteSlug: 'old', lang: 'pt', publishedAt: '2025-01-01' } },
+      { data: { noteSlug: 'new', lang: 'en', publishedAt: '2026-11-17' } },
+      { data: { noteSlug: 'new', lang: 'pt', publishedAt: '2026-11-17' } },
+      { data: { noteSlug: 'old', lang: 'en', publishedAt: '2025-01-01' } },
+    ]);
+
+    expect(grouped).toHaveLength(2);
+    expect(grouped[0].slug).toBe('new');
+    expect(grouped[0].pt?.data.lang).toBe('pt');
+    expect(grouped[0].en?.data.lang).toBe('en');
+    expect(grouped[1].slug).toBe('old');
   });
 });
