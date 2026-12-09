@@ -1,5 +1,5 @@
 ---
-import { PROJECT_SLICES, splitEditorialTitle } from '../data/gradients';
+import { PROJECT_SLICES } from '../data/gradients';
 import type { Project } from '../data/projects';
 
 interface Props {
@@ -8,8 +8,6 @@ interface Props {
 }
 
 const { project, index = 0 } = Astro.props;
-const ptTitle = splitEditorialTitle(project.title.pt);
-const enTitle = splitEditorialTitle(project.title.en);
 const [start, end] = PROJECT_SLICES[index % PROJECT_SLICES.length];
 const ordinal = String(index + 1).padStart(2, '0');
 ---
@@ -31,15 +29,15 @@ const ordinal = String(index + 1).padStart(2, '0');
 
     <h3 class="ed-project-title">
       <a href={`/projects/${project.id}`}>
-        <span data-lang="pt">{ptTitle.name}</span>
-        <span data-lang="en">{enTitle.name}</span>
+        <span data-lang="pt">{project.title.pt}</span>
+        <span data-lang="en">{project.title.en}</span>
       </a>
     </h3>
 
-    {(ptTitle.subtitle || enTitle.subtitle) && (
+    {project.subtitle && (
       <p class="ed-project-subtitle">
-        {ptTitle.subtitle && <span data-lang="pt">{ptTitle.subtitle}</span>}
-        {enTitle.subtitle && <span data-lang="en">{enTitle.subtitle}</span>}
+        <span data-lang="pt">{project.subtitle.pt}</span>
+        <span data-lang="en">{project.subtitle.en}</span>
       </p>
     )}
 

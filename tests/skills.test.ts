@@ -78,12 +78,31 @@ describe('Skills Explorer Data (skillsData.ts)', () => {
     }
   });
 
-  it('as arestas do grafo devem apontar para nós válidos', () => {
+  it('as arestas do grafo devem apontar para nós válidos e todos os nós/relações devem existir no catálogo', () => {
+    const allSkillIds = new Set(skillsListRaw.map((s) => s.id));
     const nodeIds = new Set(graphNodes.map((n) => n.id));
+
+    for (const node of graphNodes) {
+      expect(allSkillIds.has(node.id), `Nó "${node.id}" ausente em skillsListRaw`).toBe(true);
+    }
+
     for (const edge of graphEdges) {
       expect(nodeIds.has(edge.from)).toBe(true);
       expect(nodeIds.has(edge.to)).toBe(true);
       expect(edge.label.trim().length).toBeGreaterThan(0);
+    }
+
+    for (const item of skillsListRaw) {
+      for (const relId of [
+        ...(item.relations.uses ?? []),
+        ...(item.relations.usedBy ?? []),
+        ...(item.relations.pairsWith ?? []),
+      ]) {
+        expect(
+          allSkillIds.has(relId),
+          `Relação "${relId}" em "${item.id}" ausente em skillsListRaw`,
+        ).toBe(true);
+      }
     }
   });
 

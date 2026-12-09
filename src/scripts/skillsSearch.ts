@@ -1,9 +1,11 @@
+import type { BilingualText } from '../data/types';
+
 export interface SearchableSkill {
   id: string;
   kind: 'skill' | 'principle';
   category: string;
   command: string;
-  summary: { pt: string; en: string };
+  summary: BilingualText;
   example: string;
   relations?: {
     uses?: string[];

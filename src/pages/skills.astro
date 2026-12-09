@@ -2,7 +2,7 @@
 import SiteFooter from '../components/SiteFooter.astro';
 import SiteNav from '../components/SiteNav.astro';
 import {
-  categoryColors,
+  authorAttribution,
   dailyPractices,
   ecosystemComparisonRows,
   graphEdges,
@@ -15,13 +15,14 @@ import {
 } from '../data/skillsData';
 import Layout from '../layouts/Layout.astro';
 
+const totalCatalog = skillsListRaw.length;
 const totalSkills = skillsListRaw.filter((s) => s.kind === 'skill').length;
 const totalPrinciples = skillsListRaw.filter((s) => s.kind === 'principle').length;
 ---
 
 <Layout
   title="Como Construo com Agentes de Código | Luiz Ricardo Favaro"
-  description="Playbook prático de engenharia com agentes LLM: comparativo Matt Pocock vs. Poteto (pstack), fluxo híbrido upstream/downstream, 34 skills operacionais e 24 princípios."
+  description={`Playbook prático de engenharia com agentes LLM: comparativo Matt Pocock vs. Poteto (pstack), fluxo híbrido upstream/downstream, ${totalSkills} skills operacionais e ${totalPrinciples} princípios.`}
 >
   <SiteNav active="skills" />
 
@@ -50,11 +51,11 @@ const totalPrinciples = skillsListRaw.filter((s) => s.kind === 'principle').leng
         </div>
 
         <div class="ed-attribution-grid">
-          <aside class="ed-attribution" aria-label="Crédito de Autoria — Poteto">
+          <aside class="ed-attribution" aria-label="Crédito de Autoria | Poteto">
             <div class="ed-attribution-left">
               <img
                 src="https://github.com/poteto.png"
-                alt="Avatar de Lauren Tan (@poteto)"
+                alt={`Avatar de ${authorAttribution.name} (${authorAttribution.handle})`}
                 width="48"
                 height="48"
                 class="ed-attribution-avatar"
@@ -62,19 +63,19 @@ const totalPrinciples = skillsListRaw.filter((s) => s.kind === 'principle').leng
               />
               <div class="ed-attribution-copy">
                 <p class="ed-kicker">
-                  <span data-lang="pt">Execução &amp; Catálogo (58 itens)</span>
-                  <span data-lang="en">Execution &amp; Catalog (58 items)</span>
+                  <span data-lang="pt">Execução &amp; Catálogo ({totalCatalog} itens)</span>
+                  <span data-lang="en">Execution &amp; Catalog ({totalCatalog} items)</span>
                 </p>
                 <p>
                   <span data-lang="pt">
-                    As 58 skills, workflows e princípios do explorador abaixo são de{' '}
-                    <a href="https://github.com/poteto" target="_blank" rel="noopener noreferrer">Lauren Tan (@poteto)</a>{' '}
-                    no <a href="https://github.com/cursor/plugins/tree/main/pstack/skills" target="_blank" rel="noopener noreferrer">pstack</a>.
+                    As {totalCatalog} skills, workflows e princípios do explorador abaixo são de{' '}
+                    <a href={authorAttribution.github} target="_blank" rel="noopener noreferrer">{authorAttribution.name} ({authorAttribution.handle})</a>{' '}
+                    no <a href={authorAttribution.repo} target="_blank" rel="noopener noreferrer">pstack</a>.
                   </span>
                   <span data-lang="en">
-                    The 58 skills, workflows, and principles in the explorer below were created by{' '}
-                    <a href="https://github.com/poteto" target="_blank" rel="noopener noreferrer">Lauren Tan (@poteto)</a>{' '}
-                    in <a href="https://github.com/cursor/plugins/tree/main/pstack/skills" target="_blank" rel="noopener noreferrer">pstack</a>.
+                    The {totalCatalog} skills, workflows, and principles in the explorer below were created by{' '}
+                    <a href={authorAttribution.github} target="_blank" rel="noopener noreferrer">{authorAttribution.name} ({authorAttribution.handle})</a>{' '}
+                    in <a href={authorAttribution.repo} target="_blank" rel="noopener noreferrer">pstack</a>.
                   </span>
                 </p>
               </div>
@@ -82,18 +83,18 @@ const totalPrinciples = skillsListRaw.filter((s) => s.kind === 'principle').leng
 
             <div class="ed-attribution-actions">
               <a
-                href="https://github.com/poteto"
+                href={authorAttribution.github}
                 target="_blank"
                 rel="noopener noreferrer"
                 class="ed-cta"
-                aria-label="Perfil do GitHub de @poteto"
+                aria-label={`Perfil do GitHub de ${authorAttribution.handle}`}
               >
                 github.com/poteto
               </a>
             </div>
           </aside>
 
-          <aside class="ed-attribution" aria-label="Crédito de Autoria — Matt Pocock">
+          <aside class="ed-attribution" aria-label="Crédito de Autoria | Matt Pocock">
             <div class="ed-attribution-left">
               <img
                 src="https://github.com/mattpocock.png"
@@ -468,12 +469,12 @@ const totalPrinciples = skillsListRaw.filter((s) => s.kind === 'principle').leng
       </div>
     </section>
 
-    <section class="ed-band ed-band-surface-1 ed-section ed-section-divided" id="explorer">
+    <section class="ed-band ed-band-surface-1 ed-section" id="explorer">
       <div class="ed-band-inner">
         <div class="ed-projects-head">
           <h2 class="ed-display-heading">
-            <span data-lang="pt">Explorador Interativo pstack (58)</span>
-            <span data-lang="en">Interactive pstack Explorer (58)</span>
+            <span data-lang="pt">Explorador Interativo pstack ({totalCatalog})</span>
+            <span data-lang="en">Interactive pstack Explorer ({totalCatalog})</span>
           </h2>
           <p class="ed-projects-intro">
             <span data-lang="pt">
@@ -645,7 +646,6 @@ const totalPrinciples = skillsListRaw.filter((s) => s.kind === 'principle').leng
       WORKFLOWS: workflowsList,
       GRAPH_NODES: graphNodes,
       GRAPH_EDGES: graphEdges,
-      CAT_COLORS: categoryColors,
     }}
   >
     window.__SKILLS_DATA__ = {
@@ -653,11 +653,10 @@ const totalPrinciples = skillsListRaw.filter((s) => s.kind === 'principle').leng
       WORKFLOWS,
       GRAPH_NODES,
       GRAPH_EDGES,
-      CAT_COLORS,
     };
   </script>
 
   <script>
-    import '../scripts/skillsExplorer.js';
+    import '../scripts/skillsExplorer';
   </script>
 </Layout>

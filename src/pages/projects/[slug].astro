@@ -1,7 +1,6 @@
 ---
 import SiteFooter from '../../components/SiteFooter.astro';
 import SiteNav from '../../components/SiteNav.astro';
-import { splitEditorialTitle } from '../../data/gradients';
 import { projects } from '../../data/projects';
 import Layout from '../../layouts/Layout.astro';
 
@@ -17,16 +16,10 @@ export function getStaticPaths() {
 }
 
 const { project, prevProject, nextProject } = Astro.props;
-const ptTitle = splitEditorialTitle(project.title.pt);
-const enTitle = splitEditorialTitle(project.title.en);
-const prevPt = prevProject ? splitEditorialTitle(prevProject.title.pt) : null;
-const prevEn = prevProject ? splitEditorialTitle(prevProject.title.en) : null;
-const nextPt = nextProject ? splitEditorialTitle(nextProject.title.pt) : null;
-const nextEn = nextProject ? splitEditorialTitle(nextProject.title.en) : null;
 ---
 
 <Layout
-  title={`${ptTitle.name} | Luiz Ricardo Favaro`}
+  title={`${project.title.pt} | Luiz Ricardo Favaro`}
   description={project.description.pt}
 >
   <SiteNav active="projects" />
@@ -48,14 +41,14 @@ const nextEn = nextProject ? splitEditorialTitle(nextProject.title.en) : null;
         </p>
 
         <h1 class="ed-display-heading">
-          <span data-lang="pt">{ptTitle.name}</span>
-          <span data-lang="en">{enTitle.name}</span>
+          <span data-lang="pt">{project.title.pt}</span>
+          <span data-lang="en">{project.title.en}</span>
         </h1>
 
-        {(ptTitle.subtitle || enTitle.subtitle) && (
+        {project.subtitle && (
           <p class="ed-kicker">
-            {ptTitle.subtitle && <span data-lang="pt">{ptTitle.subtitle}</span>}
-            {enTitle.subtitle && <span data-lang="en">{enTitle.subtitle}</span>}
+            <span data-lang="pt">{project.subtitle.pt}</span>
+            <span data-lang="en">{project.subtitle.en}</span>
           </p>
         )}
 
@@ -167,8 +160,8 @@ const nextEn = nextProject ? splitEditorialTitle(nextProject.title.en) : null;
                   <span data-lang="en">Previous</span>
                 </span>
                 <span class="ed-pager-title">
-                  <span data-lang="pt">{prevPt?.name}</span>
-                  <span data-lang="en">{prevEn?.name}</span>
+                  <span data-lang="pt">{prevProject.title.pt}</span>
+                  <span data-lang="en">{prevProject.title.en}</span>
                 </span>
               </a>
             ) : (
@@ -182,8 +175,8 @@ const nextEn = nextProject ? splitEditorialTitle(nextProject.title.en) : null;
                   <span data-lang="en">Next</span>
                 </span>
                 <span class="ed-pager-title">
-                  <span data-lang="pt">{nextPt?.name}</span>
-                  <span data-lang="en">{nextEn?.name}</span>
+                  <span data-lang="pt">{nextProject.title.pt}</span>
+                  <span data-lang="en">{nextProject.title.en}</span>
                 </span>
               </a>
             )}

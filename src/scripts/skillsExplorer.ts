@@ -1,14 +1,90 @@
-import { computePanelVisibility, filterAndRankSkills, formatSearchSummary } from './skillsSearch';
+import type { GraphEdge, GraphNode, SkillItem, WorkflowItem } from '../data/skillsData';
+import { onDomReady } from './dom';
+import {
+  computePanelVisibility,
+  type ExplorerLang,
+  type ExplorerTab,
+  filterAndRankSkills,
+  formatSearchSummary,
+  type SearchScope,
+} from './skillsSearch';
 
-function initSkillsExplorer() {
+interface SkillsWindowData {
+  SKILLS: SkillItem[];
+  WORKFLOWS: WorkflowItem[];
+  GRAPH_NODES: GraphNode[];
+  GRAPH_EDGES: GraphEdge[];
+}
+
+declare global {
+  interface Window {
+    __SKILLS_DATA__?: SkillsWindowData;
+  }
+}
+
+function getCurrentLang(): ExplorerLang {
+  return document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'pt';
+}
+
+function escapeHtml(str: string | undefined | null): string {
+  if (!str) return '';
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function isEditableElement(el: Element | null): boolean {
+  if (!(el instanceof HTMLElement)) return false;
+  return (
+    el.isContentEditable ||
+    el.tagName === 'INPUT' ||
+    el.tagName === 'TEXTAREA' ||
+    el.tagName === 'SELECT'
+  );
+}
+
+function isExplorerTab(value: string | undefined): value is ExplorerTab {
+  return (
+    value === 'all' ||
+    value === 'graph' ||
+    value === 'workflows' ||
+    value === 'skills' ||
+    value === 'principles'
+  );
+}
+
+function renderChipGroup(options: {
+  containerId: string;
+  values: string[];
+  activeValue: string;
+  allValue: string;
+  dataAttr: string;
+  lang: ExplorerLang;
+}): void {
+  const el = document.getElementById(options.containerId);
+  if (!el) return;
+  el.innerHTML = options.values
+    .map((val) => {
+      const label = val === options.allValue && options.lang === 'en' ? 'All' : val;
+      const activeClass = options.activeValue === val ? ' active' : '';
+      return `<button type="button" class="chip-btn${activeClass}" ${options.dataAttr}="${escapeHtml(val)}">${escapeHtml(label)}</button>`;
+    })
+    .join('');
+}
+
+function initSkillsExplorer(): void {
   const data = window.__SKILLS_DATA__;
   if (!data) return;
 
   const { SKILLS, WORKFLOWS, GRAPH_NODES, GRAPH_EDGES } = data;
-  const skillById = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
+  const skillById: Record<string, SkillItem> = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
+  const totalSkillsCount = SKILLS.filter((s) => s.kind === 'skill').length;
+  const totalPrinciplesCount = SKILLS.filter((s) => s.kind === 'principle').length;
 
-  let activeTab = 'all';
-  let searchScope = 'all';
+  let activeTab: ExplorerTab = 'all';
+  let searchScope: SearchScope = 'all';
   let searchQuery = '';
   let lastSkillsCount = 0;
   let lastPrinciplesCount = 0;
@@ -17,20 +93,13 @@ function initSkillsExplorer() {
   let graphClusterFilter = 'Todos';
   let selectedGraphNode = 'poteto-mode';
 
-  function getCurrentLang() {
-    return document.documentElement.getAttribute('lang') || 'pt';
-  }
+  const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
+  const searchClear = document.getElementById('search-clear');
+  const graphContainer = document.getElementById('graph-canvas-container');
+  const tldrDetails = document.getElementById('tldr-summary') as HTMLDetailsElement | null;
+  const tldrSummary = tldrDetails?.querySelector('summary') ?? null;
 
-  function escapeHtml(str) {
-    if (!str) return '';
-    return str
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-
-  function syncPanelVisibility() {
+  function syncPanelVisibility(): void {
     const hasSearch = searchQuery.length > 0;
     const visibility = computePanelVisibility({
       activeTab,
@@ -40,18 +109,20 @@ function initSkillsExplorer() {
       principlesCount: lastPrinciplesCount,
     });
 
-    const panelMap = {
+    const panelMap: Record<'graph' | 'workflows' | 'skills' | 'principles', HTMLElement | null> = {
       graph: document.getElementById('panel-graph'),
       workflows: document.getElementById('panel-workflows'),
       skills: document.getElementById('panel-skills'),
       principles: document.getElementById('panel-principles'),
     };
 
-    Object.entries(panelMap).forEach(([key, panel]) => {
+    for (const [key, panel] of Object.entries(panelMap) as Array<
+      [keyof typeof panelMap, HTMLElement | null]
+    >) {
       if (panel) {
         panel.classList.toggle('hidden', !visibility[key]);
       }
-    });
+    }
 
     const searchEmptyState = document.getElementById('search-empty-state');
     if (searchEmptyState) {
@@ -59,7 +130,7 @@ function initSkillsExplorer() {
     }
   }
 
-  function updateSearchFeedback() {
+  function updateSearchFeedback(): void {
     const feedbackEl = document.getElementById('search-feedback');
     if (!feedbackEl) return;
     const hasSearch = searchQuery.length > 0;
@@ -69,39 +140,38 @@ function initSkillsExplorer() {
       : '';
   }
 
-  function setActiveTab(tab) {
+  function setActiveTab(tab: ExplorerTab): void {
     activeTab = tab;
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
+    for (const btn of document.querySelectorAll<HTMLElement>('.tab-btn')) {
       btn.classList.toggle('active', btn.dataset.tab === tab);
-    });
+    }
     syncPanelVisibility();
   }
 
-  function clearSearch({ focusInput = false } = {}) {
+  function clearSearch({ focusInput = false }: { focusInput?: boolean } = {}): void {
     searchQuery = '';
     searchScope = 'all';
-    const searchInputEl = document.getElementById('search-input');
-    const searchClearEl = document.getElementById('search-clear');
-    if (searchInputEl) {
-      searchInputEl.value = '';
-      if (focusInput) searchInputEl.focus();
+    if (searchInput) {
+      searchInput.value = '';
+      if (focusInput) searchInput.focus();
     }
-    if (searchClearEl) searchClearEl.classList.remove('visible');
+    if (searchClear) searchClear.classList.remove('visible');
     renderCards();
   }
 
-  function buildCardHtml(s) {
+  function buildCardHtml(s: SkillItem): string {
     const rel = s.relations || {};
-    const relRows = [];
+    const relRows: string[] = [];
     const lang = getCurrentLang();
     const summaryText = s.summary[lang] || s.summary.pt;
+    const safeId = escapeHtml(s.id);
 
-    const makeLinks = (arr) =>
+    const makeLinks = (arr: string[]): string =>
       arr
-        .map(
-          (id) =>
-            `<a class="rel-link" href="#skill-${id}" data-jump="${id}">/${escapeHtml(id)}</a>`,
-        )
+        .map((id) => {
+          const escaped = escapeHtml(id);
+          return `<a class="rel-link" href="#skill-${escaped}" data-jump="${escaped}">/${escaped}</a>`;
+        })
         .join('');
 
     if (rel.uses?.length) {
@@ -128,10 +198,10 @@ function initSkillsExplorer() {
     const copyText = lang === 'en' ? 'Copy' : 'Copiar';
 
     return `
-      <article class="skill-card" id="skill-${s.id}">
+      <article class="skill-card" id="skill-${safeId}">
         <div class="card-top">
           <div class="card-title-wrap">
-            <h4 class="card-title">${escapeHtml(s.id)}</h4>
+            <h4 class="card-title">${safeId}</h4>
             <span class="card-cmd">${escapeHtml(s.command)}</span>
           </div>
           <div class="badges">
@@ -152,7 +222,7 @@ function initSkillsExplorer() {
     `;
   }
 
-  function renderCards() {
+  function renderCards(): void {
     const lang = getCurrentLang();
     const skillsFiltered = filterAndRankSkills(SKILLS, {
       kind: 'skill',
@@ -176,14 +246,14 @@ function initSkillsExplorer() {
     if (skillsCountLabel) {
       skillsCountLabel.textContent =
         lang === 'en'
-          ? `Showing ${skillsFiltered.length} of 34 skills`
-          : `Exibindo ${skillsFiltered.length} de 34 skills`;
+          ? `Showing ${skillsFiltered.length} of ${totalSkillsCount} skills`
+          : `Exibindo ${skillsFiltered.length} de ${totalSkillsCount} skills`;
     }
     if (principlesCountLabel) {
       principlesCountLabel.textContent =
         lang === 'en'
-          ? `Showing ${principlesFiltered.length} of 24 principles (principle-*)`
-          : `Exibindo ${principlesFiltered.length} de 24 princípios (principle-*)`;
+          ? `Showing ${principlesFiltered.length} of ${totalPrinciplesCount} principles (principle-*)`
+          : `Exibindo ${principlesFiltered.length} de ${totalPrinciplesCount} princípios (principle-*)`;
     }
 
     const skillsGrid = document.getElementById('skills-grid');
@@ -210,7 +280,7 @@ function initSkillsExplorer() {
     syncPanelVisibility();
   }
 
-  function renderWorkflows() {
+  function renderWorkflows(): void {
     const grid = document.getElementById('workflows-grid');
     if (!grid) return;
     const lang = getCurrentLang();
@@ -223,9 +293,10 @@ function initSkillsExplorer() {
       const stepsHtml = wf.steps
         .map((step, idx) => {
           const role = step.role[lang] || step.role.pt;
+          const safeSkillId = escapeHtml(step.skillId);
           return `
-            <a class="wf-step" href="#skill-${step.skillId}" data-jump="${step.skillId}">
-              <span class="wf-step-name">/${escapeHtml(step.skillId)}</span>
+            <a class="wf-step" href="#skill-${safeSkillId}" data-jump="${safeSkillId}">
+              <span class="wf-step-name">/${safeSkillId}</span>
               <span class="wf-step-role">${escapeHtml(role)}</span>
             </a>
             ${idx < wf.steps.length - 1 ? '<span class="wf-arrow">&rarr;</span>' : ''}
@@ -246,49 +317,44 @@ function initSkillsExplorer() {
     }).join('');
   }
 
-  function renderFilters() {
+  function renderFilters(): void {
     const lang = getCurrentLang();
-    const skillCats = [
-      'Todas',
-      ...new Set(SKILLS.filter((s) => s.kind === 'skill').map((s) => s.category)),
-    ];
-    const skillsFiltersEl = document.getElementById('skills-filters');
-    if (skillsFiltersEl) {
-      skillsFiltersEl.innerHTML = skillCats
-        .map((cat) => {
-          const label = cat === 'Todas' && lang === 'en' ? 'All' : cat;
-          return `<button type="button" class="chip-btn ${skillCatFilter === cat ? 'active' : ''}" data-cat-skill="${cat}">${label}</button>`;
-        })
-        .join('');
-    }
 
-    const pCats = [
-      'Todas',
-      ...new Set(SKILLS.filter((s) => s.kind === 'principle').map((s) => s.category)),
-    ];
-    const pFiltersEl = document.getElementById('principles-filters');
-    if (pFiltersEl) {
-      pFiltersEl.innerHTML = pCats
-        .map((cat) => {
-          const label = cat === 'Todas' && lang === 'en' ? 'All' : cat;
-          return `<button type="button" class="chip-btn ${principleCatFilter === cat ? 'active' : ''}" data-cat-principle="${cat}">${label}</button>`;
-        })
-        .join('');
-    }
+    renderChipGroup({
+      containerId: 'skills-filters',
+      values: [
+        'Todas',
+        ...new Set(SKILLS.filter((s) => s.kind === 'skill').map((s) => s.category)),
+      ],
+      activeValue: skillCatFilter,
+      allValue: 'Todas',
+      dataAttr: 'data-cat-skill',
+      lang,
+    });
 
-    const gCats = ['Todos', ...new Set(GRAPH_NODES.map((n) => n.cluster))];
-    const gFiltersEl = document.getElementById('graph-filters');
-    if (gFiltersEl) {
-      gFiltersEl.innerHTML = gCats
-        .map((c) => {
-          const label = c === 'Todos' && lang === 'en' ? 'All' : c;
-          return `<button type="button" class="chip-btn ${graphClusterFilter === c ? 'active' : ''}" data-cluster="${c}">${label}</button>`;
-        })
-        .join('');
-    }
+    renderChipGroup({
+      containerId: 'principles-filters',
+      values: [
+        'Todas',
+        ...new Set(SKILLS.filter((s) => s.kind === 'principle').map((s) => s.category)),
+      ],
+      activeValue: principleCatFilter,
+      allValue: 'Todas',
+      dataAttr: 'data-cat-principle',
+      lang,
+    });
+
+    renderChipGroup({
+      containerId: 'graph-filters',
+      values: ['Todos', ...new Set(GRAPH_NODES.map((n) => n.cluster))],
+      activeValue: graphClusterFilter,
+      allValue: 'Todos',
+      dataAttr: 'data-cluster',
+      lang,
+    });
   }
 
-  function updateInspector(id) {
+  function updateInspector(id: string): void {
     const box = document.getElementById('graph-inspector');
     if (!box) return;
     const s = skillById[id];
@@ -296,6 +362,7 @@ function initSkillsExplorer() {
 
     const lang = getCurrentLang();
     const summary = s.summary[lang] || s.summary.pt;
+    const safeId = escapeHtml(s.id);
     const outgoing = GRAPH_EDGES.filter((e) => e.from === id).map((e) => ({
       id: e.to,
       lbl: e.label,
@@ -312,7 +379,7 @@ function initSkillsExplorer() {
 
     box.innerHTML = `
       <div>
-        <h4>/${escapeHtml(s.id)}</h4>
+        <h4>/${safeId}</h4>
         <span class="cat-badge" data-cat="${escapeHtml(s.category)}">${escapeHtml(s.category)}</span>
       </div>
       <p>${escapeHtml(summary)}</p>
@@ -325,7 +392,7 @@ function initSkillsExplorer() {
             ${outgoing
               .map(
                 (o) =>
-                  `<button type="button" class="rel-link" data-node-select="${o.id}">/${o.id} (${o.lbl})</button>`,
+                  `<button type="button" class="rel-link" data-node-select="${escapeHtml(o.id)}">/${escapeHtml(o.id)} (${escapeHtml(o.lbl)})</button>`,
               )
               .join('')}
           </div>
@@ -341,31 +408,33 @@ function initSkillsExplorer() {
             ${incoming
               .map(
                 (i) =>
-                  `<button type="button" class="rel-link" data-node-select="${i.id}">/${i.id}</button>`,
+                  `<button type="button" class="rel-link" data-node-select="${escapeHtml(i.id)}">/${escapeHtml(i.id)}</button>`,
               )
               .join('')}
           </div>
         </div>`
           : ''
       }
-      <button type="button" class="ed-cta" data-jump="${s.id}">
+      <button type="button" class="ed-cta" data-jump="${safeId}">
         ${jumpBtnText}
       </button>
     `;
   }
 
-  function renderGraph() {
+  function renderGraph(): void {
     const svg = document.getElementById('skill-graph');
     if (!svg) return;
 
-    const nodeMap = Object.fromEntries(GRAPH_NODES.map((n) => [n.id, n]));
+    const nodeMap: Record<string, GraphNode> = Object.fromEntries(
+      GRAPH_NODES.map((n) => [n.id, n]),
+    );
     const activeId = selectedGraphNode;
     const connectedIds = new Set([activeId]);
 
-    GRAPH_EDGES.forEach((e) => {
+    for (const e of GRAPH_EDGES) {
       if (e.from === activeId) connectedIds.add(e.to);
       if (e.to === activeId) connectedIds.add(e.from);
-    });
+    }
 
     const edgesHtml = GRAPH_EDGES.map((e) => {
       const n1 = nodeMap[e.from];
@@ -384,13 +453,14 @@ function initSkillsExplorer() {
       const clusterMatch = graphClusterFilter === 'Todos' || n.cluster === graphClusterFilter;
       const isSel = n.id === activeId;
       const isConn = connectedIds.has(n.id);
-      const dim = !clusterMatch || (activeId && !isConn);
+      const dim = !clusterMatch || (Boolean(activeId) && !isConn);
+      const safeNodeId = escapeHtml(n.id);
       return `
         <g class="graph-node ${isSel ? 'selected' : ''} ${dim ? 'dim' : ''}"
-           data-node-id="${n.id}"
+           data-node-id="${safeNodeId}"
            tabindex="0"
            role="button"
-           aria-label="/${escapeHtml(n.id)}"
+           aria-label="/${safeNodeId}"
            aria-pressed="${isSel}">
           <circle class="graph-node-hit" cx="${n.x}" cy="${n.y}" r="${Math.max(n.r, 27)}" />
           <circle class="graph-node-dot" cx="${n.x}" cy="${n.y}" r="${n.r}" />
@@ -403,7 +473,7 @@ function initSkillsExplorer() {
     updateInspector(activeId);
   }
 
-  function jumpToSkill(id) {
+  function jumpToSkill(id: string): void {
     const s = skillById[id];
     if (!s) return;
 
@@ -425,8 +495,6 @@ function initSkillsExplorer() {
     if (searchQuery) {
       searchQuery = '';
       searchScope = 'all';
-      const searchInput = document.getElementById('search-input');
-      const searchClear = document.getElementById('search-clear');
       if (searchInput) searchInput.value = '';
       if (searchClear) searchClear.classList.remove('visible');
     }
@@ -442,29 +510,32 @@ function initSkillsExplorer() {
   }
 
   document.addEventListener('click', (e) => {
-    const jumpBtn = e.target.closest('[data-jump]');
-    if (jumpBtn) {
+    const target = e.target instanceof Element ? e.target : null;
+    if (!target) return;
+
+    const jumpBtn = target.closest<HTMLElement>('[data-jump]');
+    if (jumpBtn?.dataset.jump) {
       e.preventDefault();
       jumpToSkill(jumpBtn.dataset.jump);
       return;
     }
 
-    const nodeEl = e.target.closest('[data-node-id]');
-    if (nodeEl) {
+    const nodeEl = target.closest<HTMLElement>('[data-node-id]');
+    if (nodeEl?.dataset.nodeId) {
       selectedGraphNode = nodeEl.dataset.nodeId;
       renderGraph();
       return;
     }
 
-    const nodeSelectBtn = e.target.closest('[data-node-select]');
-    if (nodeSelectBtn) {
+    const nodeSelectBtn = target.closest<HTMLElement>('[data-node-select]');
+    if (nodeSelectBtn?.dataset.nodeSelect) {
       selectedGraphNode = nodeSelectBtn.dataset.nodeSelect;
       renderGraph();
       return;
     }
 
-    const tabBtn = e.target.closest('.tab-btn');
-    if (tabBtn?.dataset.tab) {
+    const tabBtn = target.closest<HTMLElement>('.tab-btn');
+    if (tabBtn && isExplorerTab(tabBtn.dataset.tab)) {
       const nextTab = tabBtn.dataset.tab;
       if (searchQuery.length > 0) {
         if (nextTab === 'skills' || nextTab === 'principles' || nextTab === 'all') {
@@ -472,9 +543,9 @@ function initSkillsExplorer() {
           setActiveTab(nextTab);
         } else {
           activeTab = nextTab;
-          document.querySelectorAll('.tab-btn').forEach((btn) => {
+          for (const btn of document.querySelectorAll<HTMLElement>('.tab-btn')) {
             btn.classList.toggle('active', btn.dataset.tab === nextTab);
-          });
+          }
           clearSearch();
         }
       } else {
@@ -483,53 +554,50 @@ function initSkillsExplorer() {
       return;
     }
 
-    const skillChip = e.target.closest('[data-cat-skill]');
-    if (skillChip) {
+    const skillChip = target.closest<HTMLElement>('[data-cat-skill]');
+    if (skillChip?.dataset.catSkill) {
       skillCatFilter = skillChip.dataset.catSkill;
       renderFilters();
       renderCards();
       return;
     }
 
-    const principleChip = e.target.closest('[data-cat-principle]');
-    if (principleChip) {
+    const principleChip = target.closest<HTMLElement>('[data-cat-principle]');
+    if (principleChip?.dataset.catPrinciple) {
       principleCatFilter = principleChip.dataset.catPrinciple;
       renderFilters();
       renderCards();
       return;
     }
 
-    const clusterChip = e.target.closest('[data-cluster]');
-    if (clusterChip) {
+    const clusterChip = target.closest<HTMLElement>('[data-cluster]');
+    if (clusterChip?.dataset.cluster) {
       graphClusterFilter = clusterChip.dataset.cluster;
       renderFilters();
       renderGraph();
       return;
     }
 
-    const copyBtn = e.target.closest('[data-copy]');
-    if (copyBtn) {
+    const copyBtn = target.closest<HTMLElement>('[data-copy]');
+    if (copyBtn?.dataset.copy && navigator.clipboard?.writeText) {
       const textToCopy = copyBtn.dataset.copy;
-      navigator.clipboard.writeText(textToCopy).then(() => {
-        const orig = copyBtn.textContent;
-        const lang = getCurrentLang();
-        copyBtn.textContent = lang === 'en' ? 'Copied' : 'Copiado';
-        copyBtn.classList.add('copied');
-        setTimeout(() => {
-          copyBtn.textContent = orig;
-          copyBtn.classList.remove('copied');
-        }, 1400);
-      });
+      navigator.clipboard
+        .writeText(textToCopy)
+        .then(() => {
+          const orig = copyBtn.textContent;
+          const lang = getCurrentLang();
+          copyBtn.textContent = lang === 'en' ? 'Copied' : 'Copiado';
+          copyBtn.classList.add('copied');
+          setTimeout(() => {
+            copyBtn.textContent = orig;
+            copyBtn.classList.remove('copied');
+          }, 1400);
+        })
+        .catch(() => {});
     }
   });
 
-  const searchInput = document.getElementById('search-input');
-  const searchClear = document.getElementById('search-clear');
-  const graphContainer = document.getElementById('graph-canvas-container');
-  const tldrDetails = document.getElementById('tldr-summary');
-  const tldrSummary = tldrDetails?.querySelector('summary');
-
-  function syncLanguageLabels() {
+  function syncLanguageLabels(): void {
     const lang = getCurrentLang();
     if (searchInput) {
       searchInput.placeholder =
@@ -562,8 +630,9 @@ function initSkillsExplorer() {
   }
 
   document.addEventListener('keydown', (e) => {
-    const nodeEl = e.target.closest?.('[data-node-id]');
-    if (!nodeEl) return;
+    const target = e.target instanceof Element ? e.target : null;
+    const nodeEl = target?.closest<HTMLElement>('[data-node-id]');
+    if (!nodeEl?.dataset.nodeId) return;
     if (e.key === 'Enter') {
       e.preventDefault();
       selectedGraphNode = nodeEl.dataset.nodeId;
@@ -574,8 +643,9 @@ function initSkillsExplorer() {
   });
 
   document.addEventListener('keyup', (e) => {
-    const nodeEl = e.target.closest?.('[data-node-id]');
-    if (!nodeEl || e.key !== ' ') return;
+    const target = e.target instanceof Element ? e.target : null;
+    const nodeEl = target?.closest<HTMLElement>('[data-node-id]');
+    if (!nodeEl?.dataset.nodeId || e.key !== ' ') return;
     selectedGraphNode = nodeEl.dataset.nodeId;
     renderGraph();
   });
@@ -584,10 +654,9 @@ function initSkillsExplorer() {
     searchInput.addEventListener('input', () => {
       const wasSearching = searchQuery.length > 0;
       searchQuery = searchInput.value.trim();
-      if (searchClear) searchClear.classList.toggle('visible', searchQuery.length > 0);
-      if (!wasSearching && searchQuery.length > 0) {
-        searchScope = 'all';
-      } else if (wasSearching && searchQuery.length === 0) {
+      const isSearching = searchQuery.length > 0;
+      if (searchClear) searchClear.classList.toggle('visible', isSearching);
+      if (wasSearching !== isSearching) {
         searchScope = 'all';
       }
       renderCards();
@@ -601,7 +670,14 @@ function initSkillsExplorer() {
   }
 
   window.addEventListener('keydown', (e) => {
-    if (e.key === '/' && document.activeElement !== searchInput) {
+    if (
+      e.key === '/' &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      document.activeElement !== searchInput &&
+      !isEditableElement(document.activeElement)
+    ) {
       e.preventDefault();
       searchInput?.focus();
     }
@@ -610,7 +686,7 @@ function initSkillsExplorer() {
         e.preventDefault();
         clearSearch({ focusInput: true });
       } else {
-        searchInput.blur();
+        searchInput?.blur();
       }
     }
   });
@@ -640,8 +716,4 @@ function initSkillsExplorer() {
   }
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initSkillsExplorer);
-} else {
-  initSkillsExplorer();
-}
+onDomReady(initSkillsExplorer);

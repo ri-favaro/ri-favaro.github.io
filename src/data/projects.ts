@@ -1,53 +1,29 @@
+import type { BilingualList, BilingualText } from './types';
+
 export interface ProjectScreenshot {
   src: string;
-  alt: {
-    pt: string;
-    en: string;
-  };
-  caption: {
-    pt: string;
-    en: string;
-  };
+  alt: BilingualText;
+  caption: BilingualText;
   featured?: boolean;
 }
 
 export interface ProjectCaseStudy {
   period: string;
-  role: {
-    pt: string;
-    en: string;
-  };
-  context: {
-    pt: string;
-    en: string;
-  };
-  architecture: {
-    pt: string[];
-    en: string[];
-  };
-  highlights: {
-    pt: string[];
-    en: string[];
-  };
+  role: BilingualText;
+  context: BilingualText;
+  architecture: BilingualList;
+  highlights: BilingualList;
   gallery?: ProjectScreenshot[];
 }
 
 export interface Project {
   id: string;
-  title: {
-    pt: string;
-    en: string;
-  };
-  description: {
-    pt: string;
-    en: string;
-  };
+  title: BilingualText;
+  subtitle?: BilingualText;
+  description: BilingualText;
   tags: string[];
   link?: string;
-  linkText?: {
-    pt: string;
-    en: string;
-  };
+  linkText?: BilingualText;
   isInternal?: boolean;
   caseStudy: ProjectCaseStudy;
 }
@@ -56,8 +32,12 @@ export const projects: Project[] = [
   {
     id: 'benito',
     title: {
-      pt: 'Benito — Assistente Autônomo & IA Local',
-      en: 'Benito — Autonomous Personal Assistant & Local AI',
+      pt: 'Benito',
+      en: 'Benito',
+    },
+    subtitle: {
+      pt: 'Assistente Autônomo & IA Local',
+      en: 'Autonomous Personal Assistant & Local AI',
     },
     description: {
       pt: 'Arquitetura cognitiva com raciocínio desacoplado (Decoupled Reasoning) e parser FSM em streaming. Pipeline local de RAG vetorial com LanceDB e EmbeddingGemma-2 (~270MB RAM), runner de comandos com sandbox de filesystem (path-guard) e 13+ suítes de testes automatizados com Jest.',
@@ -106,8 +86,12 @@ export const projects: Project[] = [
   {
     id: 'quicknote-crm',
     title: {
-      pt: 'QuickNote CRM — Dock Desktop Offline-First (Tauri v2)',
-      en: 'QuickNote CRM — Offline-First Desktop Dock (Tauri v2)',
+      pt: 'QuickNote CRM',
+      en: 'QuickNote CRM',
+    },
+    subtitle: {
+      pt: 'Dock Desktop Offline-First (Tauri v2)',
+      en: 'Offline-First Desktop Dock (Tauri v2)',
     },
     description: {
       pt: 'Dock desktop leve em Tauri v2 (Rust) e React/TypeScript para equipes de Customer Success registrarem notas e tarefas durante reuniões. Persistência local offline-first em SQLite, integração sob demanda com Pipedrive, atalhos globais, fronteira IPC isolada e instaladores multi-OS (v0.1.0).',
@@ -156,8 +140,12 @@ export const projects: Project[] = [
   {
     id: 'free-my-tv-webos',
     title: {
-      pt: 'Free My TV (LG webOS) — Home Screen 60fps Sem Anúncios',
-      en: 'Free My TV (LG webOS) — Ad-Free 60fps Home Screen',
+      pt: 'Free My TV (LG webOS)',
+      en: 'Free My TV (LG webOS)',
+    },
+    subtitle: {
+      pt: 'Home Screen 60fps Sem Anúncios',
+      en: 'Ad-Free 60fps Home Screen',
     },
     description: {
       pt: 'Tela inicial alternativa a 60fps para Smart TVs LG webOS (3.0 a 24+), sem anúncios, sem telemetria e sem necessidade de root. Split Dashboard em Preto OLED Puro com previsão do tempo de 7 dias (Open-Meteo), prateleira 4×2 de apps e HDMI via barramento IPC Luna, pacote .ipk zero-framework (<80 KB) e instalador Python com descoberta SSDP e pareamento SSH.',
@@ -241,8 +229,12 @@ export const projects: Project[] = [
   {
     id: 'tcc',
     title: {
-      pt: 'TCC — Jogos Lúdico-Musicais Interativos (COBRICS)',
-      en: 'Capstone — Interactive Musical Learning (COBRICS)',
+      pt: 'TCC',
+      en: 'Capstone',
+    },
+    subtitle: {
+      pt: 'Jogos Lúdico-Musicais Interativos (COBRICS)',
+      en: 'Interactive Musical Learning (COBRICS)',
     },
     description: {
       pt: 'Sistema interativo para ensino musical infantil (4 a 8 anos) unindo hardware embarcado e aplicativo móvel Android. Validado em campo com pedagogos, nota máxima (10) na banca avaliadora de Engenharia da Computação e artigo publicado no congresso COBRICS 2024.',
@@ -284,8 +276,12 @@ export const projects: Project[] = [
   {
     id: 'rmda',
     title: {
-      pt: 'RMDA — Robô de Monitoramento Ambiental',
-      en: 'RMDA — Environmental Monitoring Robot',
+      pt: 'RMDA',
+      en: 'RMDA',
+    },
+    subtitle: {
+      pt: 'Robô de Monitoramento Ambiental',
+      en: 'Environmental Monitoring Robot',
     },
     description: {
       pt: 'Prova de conceito de robô IoT para monitoramento ambiental, transmitindo telemetria via rede LPWAN (LoRaWAN/TTN) para processamento em nuvem em VM Azure com dashboard em tempo real.',

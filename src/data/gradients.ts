@@ -51,17 +51,3 @@ export function sampleGradient(
   const last = stops[stops.length - 1].rgb;
   return [last[0], last[1], last[2]];
 }
-
-export function splitEditorialTitle(raw: string): { name: string; subtitle: string | null } {
-  const parts = raw
-    .split(/\s*\u2014\s*/)
-    .map((part) => part.trim())
-    .filter(Boolean);
-  if (parts.length <= 1) {
-    return { name: raw.replaceAll('\u2014', ', '), subtitle: null };
-  }
-  return {
-    name: parts[0],
-    subtitle: parts.slice(1).join(', '),
-  };
-}

@@ -1,17 +1,13 @@
-export interface BilingualText {
-  pt: string;
-  en: string;
-}
+import type { BilingualList, BilingualText } from './types';
+
+export type { BilingualText };
 
 export interface ExperienceItem {
   company: string;
   role: BilingualText;
   location: string;
   period: BilingualText;
-  highlights: {
-    pt: string[];
-    en: string[];
-  };
+  highlights: BilingualList;
 }
 
 export interface EducationItem {

@@ -11,7 +11,7 @@ const {
   description = 'Portfólio de Luiz Ricardo Favaro, desenvolvedor de software focado em integrações, IA e sistemas embarcados.',
 } = Astro.props;
 
-const cleanTitle = title.replaceAll('\u2014', '|');
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://ri-favaro.github.io').toString();
 ---
 
 <!doctype html>
@@ -43,17 +43,17 @@ const cleanTitle = title.replaceAll('\u2014', '|');
       })();
     </script>
 
-    <title>{cleanTitle}</title>
+    <title>{title}</title>
     <meta name="description" content={description} />
 
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://ri-favaro.github.io/" />
-    <meta property="og:title" content={cleanTitle} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content="https://ri-favaro.github.io/avatar.jpg" />
 
     <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:title" content={cleanTitle} />
+    <meta property="twitter:title" content={title} />
     <meta property="twitter:description" content={description} />
 
     <link rel="icon" type="image/jpeg" href="/avatar.jpg" />

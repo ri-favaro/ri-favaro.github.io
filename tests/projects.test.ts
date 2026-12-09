@@ -21,6 +21,11 @@ describe('Lista de Projetos (projects.ts)', () => {
       expect(project.title.pt.trim().length).toBeGreaterThan(0);
       expect(project.title.en.trim().length).toBeGreaterThan(0);
 
+      if (project.subtitle) {
+        expect(project.subtitle.pt.trim().length).toBeGreaterThan(0);
+        expect(project.subtitle.en.trim().length).toBeGreaterThan(0);
+      }
+
       expect(project.description.pt.trim().length).toBeGreaterThan(0);
       expect(project.description.en.trim().length).toBeGreaterThan(0);
     }

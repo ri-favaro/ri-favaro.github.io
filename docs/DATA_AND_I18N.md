@@ -11,7 +11,7 @@ Todos os conteúdos estruturados residem em `src/data/` e são validados por tes
 ### `src/data/projects.ts`
 Exporta a interface `Project` e o array `projects`:
 - `id`: identificador único do projeto.
-- `title` e `description`: objetos bilíngues `{ pt: string; en: string }`.
+- `title`, `subtitle` (opcional) e `description`: objetos bilíngues `BilingualText` (`src/data/types.ts`).
 - `tags`: lista de tecnologias (`string[]`).
 - `link`, `linkText` (`{ pt: string; en: string }`) e `isInternal` (opcional, para rotas internas como `/skills` ou `/apps/...`).
 
@@ -20,7 +20,7 @@ Alimenta o explorador interativo de skills e playbooks em `/skills`:
 - `SkillItem`: `id`, `kind` (`'skill' | 'principle'`), `category`, `command`, `manualOnly`, `summary` (`{ pt, en }`), `example`, e `relations` (`uses`, `usedBy`, `pairsWith`).
 - `WorkflowItem`: fluxos compostos com `title`, `tag`, `desc` bilíngues e `steps` referenciando `skillId`.
 - `DailyPractice`: práticas diárias ordenadas (`step`, `title`, `skills`, `summary`).
-- Estruturas auxiliares de grafo e cores por categoria (`GRAPH_NODES`, `GRAPH_EDGES`, `CAT_COLORS`).
+- Estruturas auxiliares de grafo (`graphNodes`, `graphEdges`) e atribuições (`authorAttribution`, `pocockAttribution`).
 
 ### `src/data/translations.ts`
 Centraliza os textos institucionais da página principal (`content.pt` e `content.en`) — cobrindo `hero`, `about`, `projects` e `footer` — além da lista `skillsList`.
@@ -35,7 +35,7 @@ O portfólio adota **troca instantânea de idioma no cliente sem recarregamento 
    - Um `<script is:inline>` no `<head>` lê `localStorage.getItem('lang')`.
    - Caso não exista preferência salva, verifica `navigator.language` (usa `'en'` se começar com `'en'`, caso contrário `'pt'`).
    - Define `document.documentElement.setAttribute('lang', lang)` antes da primeira pintura.
-2. **Alternância via CSS (`src/styles/global.css`)**:
+2. **Alternância via CSS (`src/styles/antislop.css`)**:
    - Elementos estáticos bilíngues recebem `data-lang="pt"` ou `data-lang="en"`.
    - O CSS oculta o idioma inativo instantaneamente:
      ```css
@@ -53,7 +53,7 @@ O portfólio adota **troca instantânea de idioma no cliente sem recarregamento 
 
 ## 3. Injeção Reativa de Dados no Client (`src/scripts/`)
 
-Como páginas Astro são geradas em tempo de build (SSG), dados complexos que exigem filtragem, busca ou visualização dinâmica no navegador seguem o padrão usado em [`src/pages/skills.astro`](../src/pages/skills.astro) + [`src/scripts/skillsExplorer.js`](../src/scripts/skillsExplorer.js):
+Como páginas Astro são geradas em tempo de build (SSG), dados complexos que exigem filtragem, busca ou visualização dinâmica no navegador seguem o padrão usado em [`src/pages/skills.astro`](../src/pages/skills.astro) + [`src/scripts/skillsExplorer.ts`](../src/scripts/skillsExplorer.ts):
 
 1. **Serialização segura no build**:
    - A página `.astro` importa os dados tipados de `src/data/` no frontmatter e os expõe ao escopo global via `<script is:inline define:vars={{ ... }}>`, atribuindo a um namespace dedicado (ex.: `window.__SKILLS_DATA__`).

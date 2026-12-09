@@ -2,10 +2,10 @@
 import Controls from './Controls.astro';
 
 interface Props {
-  active?: 'home' | 'projects' | 'skills' | 'resume' | 'now' | 'notes';
+  active?: 'home' | 'projects' | 'skills' | 'resume';
 }
 
-const { active = 'home' } = Astro.props;
+const { active } = Astro.props;
 
 const navItems = [
   { key: 'home', href: '/', pt: 'Início', en: 'Home' },

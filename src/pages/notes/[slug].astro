@@ -2,20 +2,15 @@
 import { getCollection, render } from 'astro:content';
 import SiteFooter from '../../components/SiteFooter.astro';
 import SiteNav from '../../components/SiteNav.astro';
+import { groupNotesBySlug } from '../../data/notes';
 import Layout from '../../layouts/Layout.astro';
 
 export async function getStaticPaths() {
   const allNotes = await getCollection('notes');
-  const slugs = [...new Set(allNotes.map((entry) => entry.data.noteSlug))];
-
-  return slugs.map((slug) => {
-    const ptEntry = allNotes.find((e) => e.data.noteSlug === slug && e.data.lang === 'pt');
-    const enEntry = allNotes.find((e) => e.data.noteSlug === slug && e.data.lang === 'en');
-    return {
-      params: { slug },
-      props: { ptEntry, enEntry },
-    };
-  });
+  return groupNotesBySlug(allNotes).map((note) => ({
+    params: { slug: note.slug },
+    props: { ptEntry: note.pt, enEntry: note.en },
+  }));
 }
 
 const { ptEntry, enEntry } = Astro.props;
@@ -29,7 +24,7 @@ const EnContent = enRendered?.Content;
   title={`${ptEntry?.data.title ?? enEntry?.data.title} | Luiz Ricardo Favaro`}
   description={ptEntry?.data.summary ?? enEntry?.data.summary}
 >
-  <SiteNav active="notes" />
+  <SiteNav />
 
   <main>
     <article>
@@ -56,7 +51,10 @@ const EnContent = enRendered?.Content;
             <span data-lang="en">{enEntry?.data.summary}</span>
           </p>
 
-          <p class="ed-stack-line">{(ptEntry?.data.tags ?? []).join(' · ')}</p>
+          <p class="ed-stack-line">
+            <span data-lang="pt">{(ptEntry?.data.tags ?? []).join(' · ')}</span>
+            <span data-lang="en">{(enEntry?.data.tags ?? ptEntry?.data.tags ?? []).join(' · ')}</span>
+          </p>
         </div>
       </section>
 
