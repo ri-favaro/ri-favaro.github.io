@@ -55,9 +55,7 @@ const totalPrinciples = skillsListRaw.filter((s) => s.kind === 'principle').leng
         <div class="ed-hero-visual">
           <canvas
             class="ed-gradient-canvas"
-            data-textured-gradient
-            data-start="0"
-            data-end="1"
+            data-ascii-beach
             aria-hidden="true"
           ></canvas>
 
@@ -163,9 +161,13 @@ const totalPrinciples = skillsListRaw.filter((s) => s.kind === 'principle').leng
   <SiteFooter showStatement />
 
   <script>
+    import { initAsciiBeach } from '../scripts/asciiBeach';
     import { onDomReady } from '../scripts/dom';
     import { initGradientRenderer } from '../scripts/texturedGradients';
 
-    onDomReady(initGradientRenderer);
+    onDomReady(() => {
+      initAsciiBeach();
+      initGradientRenderer();
+    });
   </script>
 </Layout>
