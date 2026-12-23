@@ -17,6 +17,11 @@ const totalPrinciples = skillsListRaw.filter((s) => s.kind === 'principle').leng
 
   <main>
     <section class="ed-band ed-band-surface-1 ed-hero" id="hero">
+      <canvas
+        class="ed-hero-canvas"
+        data-ascii-beach
+        aria-hidden="true"
+      ></canvas>
       <div class="ed-band-inner ed-hero-grid">
         <div class="ed-hero-copy">
           <p class="ed-kicker">
@@ -53,12 +58,6 @@ const totalPrinciples = skillsListRaw.filter((s) => s.kind === 'principle').leng
         </div>
 
         <div class="ed-hero-visual">
-          <canvas
-            class="ed-gradient-canvas"
-            data-ascii-beach
-            aria-hidden="true"
-          ></canvas>
-
           <div class="ed-portrait-frame">
             <img
               class="ed-portrait-img"
