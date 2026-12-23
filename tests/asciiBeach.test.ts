@@ -20,15 +20,15 @@ describe('ASCII Beach Simulation (asciiBeach.ts)', () => {
     expect(swashCurve(0.34)).toBeGreaterThan(swashCurve(0.75));
   });
 
-  it('orienta a praia na diagonal: mar no topo direito e areia na base esquerda', () => {
+  it('orienta a praia horizontalmente: mar em cima e areia embaixo', () => {
     const cols = 36;
     const rows = 32;
 
-    const topRight = sampleBeachCell(cols - 1, 0, cols, rows, 1.65, 'dark');
-    const bottomLeft = sampleBeachCell(0, rows - 1, cols, rows, 1.65, 'dark');
+    const top = sampleBeachCell(cols / 2, 0, cols, rows, 1.65, 'dark');
+    const bottom = sampleBeachCell(cols / 2, rows - 1, cols, rows, 1.65, 'dark');
 
-    expect(['deep', 'mid']).toContain(topRight.zone);
-    expect(['dry-sand', 'wet-sand']).toContain(bottomLeft.zone);
+    expect(['deep', 'mid']).toContain(top.zone);
+    expect(['dry-sand', 'wet-sand']).toContain(bottom.zone);
   });
 
   it('gera zonas de mar, espuma e areia apenas com caracteres ASCII aprovados', () => {

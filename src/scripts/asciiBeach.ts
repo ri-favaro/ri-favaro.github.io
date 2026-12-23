@@ -91,7 +91,7 @@ export function swashCurve(phase: number): number {
 
 /**
  * Returns the instantaneous shoreline run-up offset along coordinate `s` at time `t`.
- * Positive values push further inland (toward the bottom-left portrait corner).
+ * Positive values push further inland (toward the bottom, the sand).
  */
 function waveRunup(
   s: number,
@@ -188,17 +188,17 @@ export function sampleBeachCell(
   const u = (col + 0.5) / Math.max(1, cols);
   const v = (row + 0.5) / Math.max(1, rows);
 
-  // True 45° diagonal: top-right (u=1, v=0) is deep ocean; bottom-left (u=0, v=1) is dry sand.
-  const d = (1 - u) * 0.5 + v * 0.5;
-  const s = u * 0.5 + v * 0.5;
+  // Horizontal banner: top (v=0) is deep ocean; bottom (v=1) is dry sand.
+  // `s` runs left-to-right along the shoreline, so waves undulate across the banner.
+  const s = u;
 
-  // Organic curve along the cove shoreline
+  // Organic curve along the shoreline
   const coastWarp =
     0.048 * Math.sin(s * Math.PI * 2.15 + 0.55) +
     0.024 * Math.cos(s * Math.PI * 4.6 - 0.8 + timeSec * 0.14);
 
-  // Positive = oceanward (toward top-right), negative = landward (toward bottom-left portrait)
-  const oceanDist = 0.45 - d + coastWarp;
+  // Positive = oceanward (toward the top), negative = landward (toward the bottom sand)
+  const oceanDist = 0.45 - v + coastWarp;
 
   const wave = waveRunup(s, timeSec);
   // Distance relative to the instantaneous leading water edge (>0 water, <0 sand)
@@ -256,7 +256,7 @@ export function sampleBeachCell(
       };
     }
 
-    // Quiet dry sand behind the portrait (locked to grid cells, never flickers)
+    // Quiet dry sand at the bottom of the banner (locked to grid cells, never flickers)
     let char = '';
     if (grain > 0.82) {
       char = '.';
